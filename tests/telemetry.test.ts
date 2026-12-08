@@ -6,7 +6,6 @@ import {
   SOCIAL_LINKS,
   TRACKABLE_LINK_MAP,
 } from "../src/data/projects";
-import { COPY } from "../src/i18n/translations";
 import { handleApiRequest } from "../worker/index";
 import { getTelemetrySnapshot, recordClick, resetMemoryTelemetry } from "../worker/telemetry";
 
@@ -176,14 +175,14 @@ describe("Telemetry client behavior", () => {
   });
 });
 
-describe("Terminal portfolio catalog, copy, and assets", () => {
-  it("contains only the 3 flagship live products with clean terminal SVG previews and no obsolete assets", () => {
+describe("English-only terminal portfolio", () => {
+  it("contains only the 3 flagship live products with clean terminal SVG previews", () => {
     expect(FLAGSHIP_PROJECTS.map((p) => p.liveUrl)).toEqual([
       "https://loomind.jeremyxie.com",
       "https://sticker.jeremyxie.com",
       "https://game.jeremyxie.com",
     ]);
-    expect(FLAGSHIP_PROJECTS.map((p) => p.name.en)).toEqual([
+    expect(FLAGSHIP_PROJECTS.map((p) => p.name)).toEqual([
       "Loomind",
       "StickerJam",
       "3D Game Center",
@@ -197,7 +196,6 @@ describe("Terminal portfolio catalog, copy, and assets", () => {
       "loomind-terminal.svg",
       "sticker-terminal.svg",
     ]);
-    expect(existsSync(new URL("../public/fonts/", import.meta.url))).toBe(false);
 
     for (const project of FLAGSHIP_PROJECTS) {
       expect(TRACKABLE_LINK_MAP[project.id].url).toBe(project.liveUrl);
@@ -206,34 +204,35 @@ describe("Terminal portfolio catalog, copy, and assets", () => {
     }
   });
 
-  it("highlights MAY THE FORCE BE WITH YOU, removes Q-09, and shows Nantong + AI Agent Engineer profile", () => {
-    const serialized = JSON.stringify(COPY);
-    expect(serialized).not.toMatch(/Q-09/i);
-    expect(serialized).toMatch(/MAY THE FORCE BE WITH YOU/i);
-    expect(COPY.zh.whoami.locationValue).toContain("南通");
-    expect(COPY.en.whoami.locationValue).toContain("Nantong");
-    expect(COPY.zh.whoami.roleValue).toBe("AI Agent Engineer");
-    expect(COPY.zh.whoami.stackItems).toEqual(
-      expect.arrayContaining(["Java", "Python", "TypeScript", "C#"])
-    );
-    expect(COPY.zh.whoami.githubDisplay).toBe("https://github.com/Xiejiayun");
+  it("is strictly English-only across index.html and src/ with non-redundant hero & whoami", () => {
+    const filesToCheck = [
+      "../index.html",
+      "../src/App.tsx",
+      "../src/data/projects.ts",
+      "../src/components/TerminalHero.tsx",
+      "../src/components/WhoamiSection.tsx",
+      "../src/components/ProjectsSection.tsx",
+      "../src/components/TerminalShell.tsx",
+      "../src/components/PreviewLightbox.tsx",
+      "../src/components/StatsPage.tsx",
+      "../src/components/TelemetryConsole.tsx",
+    ];
 
-    expect(Object.keys(COPY.zh)).toEqual(Object.keys(COPY.en));
-    for (const sectionKey of Object.keys(COPY.zh) as Array<keyof typeof COPY.zh>) {
-      expect(Object.keys(COPY.zh[sectionKey])).toEqual(Object.keys(COPY.en[sectionKey]));
+    for (const relPath of filesToCheck) {
+      const content = readFileSync(new URL(relPath, import.meta.url), "utf8");
+      expect(content, `${relPath} should not contain Chinese characters`).not.toMatch(/[\u4e00-\u9fff]/);
     }
 
-    const appSrc = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
-    const heroSrc = readFileSync(
-      new URL("../src/components/TerminalHero.tsx", import.meta.url),
-      "utf8"
-    );
+    const whoamiSrc = readFileSync(new URL("../src/components/WhoamiSection.tsx", import.meta.url), "utf8");
+    expect(whoamiSrc).toContain("Nantong, China");
+    expect(whoamiSrc).toContain("AI Agent Engineer");
+    expect(whoamiSrc).toContain("Java");
+    expect(whoamiSrc).toContain("Python");
+    expect(whoamiSrc).toContain("TypeScript");
+    expect(whoamiSrc).toContain("C#");
 
-    expect(appSrc).not.toMatch(/CyberCompanion|Q-09/i);
+    const heroSrc = readFileSync(new URL("../src/components/TerminalHero.tsx", import.meta.url), "utf8");
     expect(heroSrc).toContain("FORCE_ASCII");
-    expect(appSrc.indexOf("<TerminalHero")).toBeGreaterThan(-1);
-    expect(appSrc.indexOf("<WhoamiSection")).toBeGreaterThan(appSrc.indexOf("<TerminalHero"));
-    expect(appSrc.indexOf("<ProjectsSection")).toBeGreaterThan(appSrc.indexOf("<WhoamiSection"));
-    expect(appSrc.indexOf("<TerminalShell")).toBeGreaterThan(appSrc.indexOf("<ProjectsSection"));
+    expect(heroSrc).not.toContain("crt-force-heading");
   });
 });

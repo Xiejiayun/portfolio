@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, Globe } from "lucide-react";
-import type { Locale } from "../data/projects";
-import { getCopy } from "../i18n/translations";
+import { ArrowLeft } from "lucide-react";
 import {
   createInitialSnapshot,
   fetchStats,
@@ -10,21 +8,14 @@ import {
 import { TelemetryConsole } from "./TelemetryConsole";
 
 interface StatsPageProps {
-  locale: Locale;
-  onToggleLocale: () => void;
   onNavigateHome: () => void;
 }
 
-export function StatsPage({
-  locale,
-  onToggleLocale,
-  onNavigateHome,
-}: StatsPageProps) {
+export function StatsPage({ onNavigateHome }: StatsPageProps) {
   const [telemetry, setTelemetry] = useState<ClientTelemetrySnapshot>(
     createInitialSnapshot
   );
   const [isRefreshing, setIsRefreshing] = useState(true);
-  const copy = getCopy(locale);
 
   const loadStats = useCallback(async () => {
     setIsRefreshing(true);
@@ -54,7 +45,7 @@ export function StatsPage({
   return (
     <div className="stats-page">
       <header className="stats-topbar">
-        <div className="site-wrap stats-topbar-inner">
+        <div className="stats-topbar-inner">
           <a
             href="/"
             className="stats-back-btn"
@@ -73,41 +64,24 @@ export function StatsPage({
             }}
           >
             <ArrowLeft size={15} aria-hidden="true" />
-            <span>{copy.telemetry.backToPortfolio}</span>
+            <span>Back</span>
           </a>
 
-          <div className="stats-topbar-right">
-            <span className="stats-brand-pill">Jeremy Xie · /stats</span>
-            <button
-              type="button"
-              className="stats-lang-btn"
-              onClick={onToggleLocale}
-              aria-label={copy.nav.switchLocaleAria}
-            >
-              <Globe size={14} aria-hidden="true" />
-              <span lang={locale === "zh" ? "en" : "zh-CN"}>
-                {copy.nav.switchLocaleLabel}
-              </span>
-            </button>
-          </div>
+          <span className="stats-brand-pill">jeremyxie.com/stats</span>
         </div>
       </header>
 
-      <main id="content" className="site-wrap stats-main">
+      <main id="content" className="stats-main">
         <div className="stats-page-header">
-          <span className="stats-eyebrow">{copy.telemetry.pageEyebrow}</span>
-          <h1>{copy.telemetry.title}</h1>
-          <p>{copy.telemetry.subtitle}</p>
+          <span className="stats-eyebrow">TELEMETRY // /STATS</span>
+          <h1>Link &amp; visit stats</h1>
         </div>
 
-        <div className="stats-console-shell">
-          <TelemetryConsole
-            locale={locale}
-            telemetry={telemetry}
-            isRefreshing={isRefreshing}
-            onRefresh={() => void loadStats()}
-          />
-        </div>
+        <TelemetryConsole
+          telemetry={telemetry}
+          isRefreshing={isRefreshing}
+          onRefresh={() => void loadStats()}
+        />
       </main>
     </div>
   );

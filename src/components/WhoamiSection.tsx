@@ -1,46 +1,44 @@
 import { ArrowUpRight } from "lucide-react";
-import { SOCIAL_LINKS, type Locale } from "../data/projects";
-import { getCopy } from "../i18n/translations";
+import { SOCIAL_LINKS } from "../data/projects";
 
 interface WhoamiSectionProps {
-  locale: Locale;
   onTrackClick: (linkId: string) => void;
 }
 
-export function WhoamiSection({ locale, onTrackClick }: WhoamiSectionProps) {
-  const copy = getCopy(locale).whoami;
+const STACK = ["Java", "Python", "TypeScript", "C#", "AI Agents"];
+
+export function WhoamiSection({ onTrackClick }: WhoamiSectionProps) {
   const githubLink = SOCIAL_LINKS[0];
 
   return (
     <section id="about" className="crt-panel crt-whoami" aria-labelledby="whoami-heading">
       <div className="crt-cmd-bar">
         <h2 id="whoami-heading" className="crt-cmd-title">
-          <span className="crt-prompt">jeremy@nantong:~$</span> {copy.cmd}
+          <span className="crt-prompt">$</span> whoami
         </h2>
-        <span className="crt-meta-tag">PROFILE.ASCII</span>
       </div>
 
       <div className="crt-spec-grid">
         <div className="crt-spec-row">
-          <span className="crt-spec-key">{copy.nameLabel}</span>
-          <span className="crt-spec-val crt-name-subtle">{copy.nameValue}</span>
+          <span className="crt-spec-key">NAME</span>
+          <span className="crt-spec-val crt-name-subtle">Jeremy Xie</span>
         </div>
         <div className="crt-spec-row">
-          <span className="crt-spec-key">{copy.locationLabel}</span>
-          <span className="crt-spec-val">{copy.locationValue}</span>
+          <span className="crt-spec-key">LOCATION</span>
+          <span className="crt-spec-val">Nantong, China</span>
         </div>
         <div className="crt-spec-row">
-          <span className="crt-spec-key">{copy.roleLabel}</span>
-          <span className="crt-spec-val crt-val-highlight">{copy.roleValue}</span>
+          <span className="crt-spec-key">ROLE</span>
+          <span className="crt-spec-val crt-val-highlight">AI Agent Engineer</span>
         </div>
         <div className="crt-spec-row">
-          <span className="crt-spec-key">{copy.pastLabel}</span>
-          <span className="crt-spec-val">{copy.pastValue}</span>
+          <span className="crt-spec-key">BACKGROUND</span>
+          <span className="crt-spec-val">Former Backend Developer</span>
         </div>
         <div className="crt-spec-row">
-          <span className="crt-spec-key">{copy.stackLabel}</span>
+          <span className="crt-spec-key">STACK</span>
           <div className="crt-stack-inline">
-            {copy.stackItems.map((tech) => (
+            {STACK.map((tech) => (
               <span key={tech} className="crt-chip">
                 {tech}
               </span>
@@ -48,7 +46,7 @@ export function WhoamiSection({ locale, onTrackClick }: WhoamiSectionProps) {
           </div>
         </div>
         <div className="crt-spec-row">
-          <span className="crt-spec-key">{copy.githubLabel}</span>
+          <span className="crt-spec-key">GITHUB</span>
           <a
             href={githubLink.url}
             target="_blank"
@@ -56,13 +54,11 @@ export function WhoamiSection({ locale, onTrackClick }: WhoamiSectionProps) {
             className="crt-inline-link"
             onClick={() => onTrackClick(githubLink.id)}
           >
-            <span>{copy.githubDisplay}</span>
+            <span>{githubLink.url}</span>
             <ArrowUpRight size={13} aria-hidden="true" />
           </a>
         </div>
       </div>
-
-      <p className="crt-bio-note">{copy.bio}</p>
     </section>
   );
 }
