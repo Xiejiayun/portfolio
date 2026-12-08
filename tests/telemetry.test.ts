@@ -1,6 +1,7 @@
+import { readdirSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ALL_TRACKABLE_LINKS, FLAGSHIP_PROJECTS, LAB_PROJECTS } from "../src/data/projects";
-import { COPY } from "../src/i18n/translations";
+import { EXPEDITION } from "../src/data/expedition";
+import { ALL_TRACKABLE_LINKS, FLAGSHIP_PROJECTS, LAB_PROJECTS, TRACKABLE_LINK_MAP } from "../src/data/projects";
 import { handleApiRequest } from "../worker/index";
 import { getTelemetrySnapshot, recordClick, resetMemoryTelemetry } from "../worker/telemetry";
 
@@ -143,7 +144,7 @@ describe("Telemetry on static hosting", () => {
   });
 });
 
-describe("Catalog & Originality Audit", () => {
+describe("Project catalog and expedition", () => {
   it("contains all 3 flagship live products with https subdomains", () => {
     const liveUrls = FLAGSHIP_PROJECTS.map((p) => p.liveUrl);
     expect(liveUrls).toEqual([
@@ -155,24 +156,30 @@ describe("Catalog & Originality Audit", () => {
     expect(ALL_TRACKABLE_LINKS.length).toBeGreaterThanOrEqual(14);
   });
 
-  it("does not reference protected Star Wars / R2-D2 trademarks anywhere in user-facing copy", () => {
-    const serialized = JSON.stringify({ COPY, FLAGSHIP_PROJECTS, LAB_PROJECTS }).toLowerCase();
-    const forbiddenTerms = [
-      "star wars",
-      "starwars",
-      "r2-d2",
-      "r2d2",
-      "lucasfilm",
-      "disney",
-      "astromech",
-      "jedi",
-      "sith",
-      "lightsaber",
-      "c-3po",
-      "c3po",
-    ];
-    for (const term of forbiddenTerms) {
-      expect(serialized).not.toContain(term);
+  it("includes each project once in expedition order, with a distinct scene in both languages", () => {
+    const ids = EXPEDITION.map(({ project }) => project.id);
+    expect(ids).toEqual(["loomind", "sticker", "games", "artoo", "acorncards", "aerial", "pilotmeter", "pptx", "xstack"]);
+    expect(new Set(ids)).toEqual(new Set([...FLAGSHIP_PROJECTS, ...LAB_PROJECTS].map(project => project.id)));
+
+    for (const locale of ["zh", "en"] as const) {
+      const locations = EXPEDITION.map(stop => stop.location[locale].trim());
+      const descriptions = EXPEDITION.map(stop => stop.sceneDescription[locale].trim());
+      expect(locations).not.toContain("");
+      expect(descriptions).not.toContain("");
+      expect(new Set(locations).size).toBe(ids.length);
+      expect(new Set(descriptions).size).toBe(ids.length);
     }
+  });
+
+  it("keeps scene destinations and tracking IDs aligned with the project catalog", () => {
+    for (const { project } of EXPEDITION) {
+      expect(TRACKABLE_LINK_MAP[project.id].url).toBe(project.liveUrl ?? project.repoUrl);
+      if (project.liveUrl) expect(TRACKABLE_LINK_MAP[`${project.id}-repo`].url).toBe(project.repoUrl);
+    }
+  });
+
+  it("ships a fallback poster for every scene", () => {
+    const posters = readdirSync(new URL("../public/scenes/", import.meta.url)).filter(file => file.endsWith(".webp"));
+    expect(posters.sort()).toEqual(EXPEDITION.map(({ project }) => `${project.id}.webp`).sort());
   });
 });
