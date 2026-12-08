@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, Check, Github, Globe, List, MapPin } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BarChart3, Check, Github, Globe, List, MapPin } from "lucide-react";
 import { CyberCompanion, type CompanionMood } from "./components/CyberCompanion";
 import { ExpeditionView } from "./components/ExpeditionView";
 import { PortfolioDialog } from "./components/PortfolioDialog";
@@ -31,6 +31,11 @@ function panelFromHash(): Panel | null {
   return location.hash === "#lab" ? "index" : null;
 }
 
+function scrollToTop() {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
+}
+
 export function App() {
   const [locale, setLocale] = useState(initialLocale);
   const [index, setIndex] = useState(indexFromUrl);
@@ -44,12 +49,19 @@ export function App() {
   const pending = useRef(Promise.resolve());
   const copy = getCopy(locale);
   const zh = locale === "zh";
-  const project = EXPEDITION[index].project;
+  const stop = EXPEDITION[index];
+  const project = stop.project;
   const titles = {
     index: zh ? "项目索引" : "Project index",
     about: zh ? "关于 Jeremy" : "About Jeremy",
     details: zh ? "项目详情" : "Project details",
     stats: zh ? "访问统计" : "Site activity",
+  };
+  const subtitles: Record<Panel, string> = {
+    index: copy.shell.indexSubtitle,
+    about: copy.shell.aboutSubtitle,
+    details: `${String(index + 1).padStart(2, "0")} / ${String(EXPEDITION.length).padStart(2, "0")} · ${stop.location[locale]}`,
+    stats: copy.telemetry.subtitle,
   };
 
   const selectProject = useCallback((i: number) => {
@@ -127,67 +139,134 @@ export function App() {
   const counts = (id: string) => telemetry.links[id]?.clicks ?? 0;
   const flagshipTotals = EXPEDITION.filter(s => s.project.liveUrl).map(s => counts(s.project.id) + counts(`${s.project.id}-repo`));
   const top = Math.max(...flagshipTotals);
+  const flagshipCount = EXPEDITION.filter(s => s.project.tier === "flagship").length;
+  const labCount = EXPEDITION.length - flagshipCount;
+
+  const filterTabs = [
+    { value: "all", label: zh ? "全部" : "All", count: EXPEDITION.length },
+    { value: "flagship", label: copy.shell.tierLive, count: flagshipCount },
+    { value: "lab", label: copy.shell.tierLab, count: labCount },
+  ] as const;
 
   return (
     <div id="top">
       <a className="skip-link" href="#content">{zh ? "跳到作品" : "Skip to project"}</a>
       <header className="site-header">
         <div className="site-wrap header-inner">
-          <a className="brand" href="#explore" aria-label={zh ? "Jeremy Xie 个人主页" : "Jeremy Xie, home"}>
-            <img src="/favicon.svg" width="38" height="38" alt="" /><span>Jeremy Xie</span>
+          <a
+            className="brand"
+            href="#explore"
+            aria-label={zh ? "Jeremy Xie 个人主页" : "Jeremy Xie, home"}
+            onClick={event => {
+              event.preventDefault();
+              scrollToTop();
+            }}
+          >
+            <img src="/favicon.svg" width="34" height="34" alt="" /><span>Jeremy Xie</span>
           </a>
           <span className="brand-caption">{zh ? "个人作品集" : "Portfolio"}</span>
           <nav aria-label={zh ? "主导航" : "Main navigation"}>
-            <button type="button" onClick={openIndex}><List size={16} aria-hidden="true" /><span>{titles.index}</span></button>
-            <button type="button" onClick={() => setPanel("about")}>{zh ? "关于" : "About"}</button>
+            <button type="button" aria-expanded={panel === "index"} onClick={openIndex}>
+              <List size={15} aria-hidden="true" /><span>{titles.index}</span>
+            </button>
+            <button type="button" aria-expanded={panel === "about"} onClick={() => setPanel("about")}>
+              {zh ? "关于" : "About"}
+            </button>
           </nav>
-          <button type="button" className="lang-button" onClick={() => setLocale(zh ? "en" : "zh")}
-            aria-label={zh ? "Switch to English" : "切换到中文"}>
-            <Globe size={15} aria-hidden="true" /><span lang={zh ? "en" : "zh-CN"}>{zh ? "EN" : "中文"}</span>
+          <button
+            type="button"
+            className="lang-button"
+            onClick={() => setLocale(zh ? "en" : "zh")}
+            aria-label={zh ? "Switch to English" : "切换到中文"}
+          >
+            <Globe size={14} aria-hidden="true" /><span lang={zh ? "en" : "zh-CN"}>{zh ? "EN" : "中文"}</span>
           </button>
         </div>
       </header>
 
-      <ExpeditionView index={index} locale={locale} dialogOpen={panel !== null} onSelect={selectProject}
-        onTrack={handleTrackClick} onIndex={openIndex} onDetails={() => setPanel("details")} />
+      <ExpeditionView
+        index={index}
+        locale={locale}
+        dialogOpen={panel !== null}
+        onSelect={selectProject}
+        onTrack={handleTrackClick}
+        onIndex={openIndex}
+        onDetails={() => setPanel("details")}
+      />
 
       <footer className="site-footer">
         <div className="footer-inner site-wrap">
-          <span>Jeremy Xie <i aria-hidden="true">/</i> {zh ? "苏州" : "Suzhou"}</span>
+          <span className="footer-identity">
+            Jeremy Xie <i aria-hidden="true">/</i> <span>{zh ? "苏州" : "Suzhou"}</span>
+          </span>
           <div>
-            <button type="button" onClick={() => setPanel("stats")}>{titles.stats}</button>
-            <a href={SOCIAL_LINKS[1].url} target="_blank" rel="noopener noreferrer" onClick={() => handleTrackClick(SOCIAL_LINKS[1].id)}>
-              {SOCIAL_LINKS[1].label[locale]}<ArrowUpRight size={14} aria-hidden="true" />
+            <button type="button" aria-expanded={panel === "stats"} onClick={() => setPanel("stats")}>
+              <BarChart3 size={14} aria-hidden="true" />
+              <span>{titles.stats}</span>
+            </button>
+            <a
+              href={SOCIAL_LINKS[1].url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => handleTrackClick(SOCIAL_LINKS[1].id)}
+            >
+              <Github size={14} aria-hidden="true" />
+              <span>{SOCIAL_LINKS[1].label[locale]}</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
             </a>
           </div>
         </div>
       </footer>
 
       {panel && (
-        <PortfolioDialog title={titles[panel]} locale={locale} wide={panel === "stats"} onClose={() => setPanel(null)}>
+        <PortfolioDialog
+          title={titles[panel]}
+          subtitle={subtitles[panel]}
+          locale={locale}
+          wide={panel === "stats"}
+          size={panel === "stats" ? "wide" : panel === "details" ? "medium" : "compact"}
+          tone={panel === "details" || panel === "stats" ? "dusk" : "paper"}
+          onClose={() => setPanel(null)}
+        >
           {panel === "index" && (
             <div className="index-body">
               <div className="index-filters" role="group" aria-label={zh ? "项目类型" : "Project type"}>
-                {[
-                  ["all", zh ? "全部" : "All"],
-                  ["flagship", zh ? "在线作品" : "Live products"],
-                  ["lab", zh ? "开源实验室" : "Open-source lab"],
-                ].map(([value, label]) => (
-                  <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
+                {filterTabs.map(({ value, label, count }) => (
+                  <button
+                    type="button"
+                    key={value}
+                    aria-pressed={filter === value}
+                    onClick={() => setFilter(value)}
+                  >
+                    <span>{label}</span>
+                    <span className="index-filter-count">{count}</span>
+                  </button>
                 ))}
               </div>
               <ol className="index-list">
                 {EXPEDITION.map((s, i) => (filter === "all" || s.project.tier === filter) && (
                   <li key={s.project.id}>
-                    <button type="button" aria-current={index === i ? "step" : undefined}
+                    <button
+                      type="button"
+                      aria-current={index === i ? "step" : undefined}
                       onClick={event => {
                         event.currentTarget.closest("dialog")?.close();
                         selectProject(i);
-                        window.scrollTo({ top: 0, behavior: "instant" });
-                      }}>
+                        scrollToTop();
+                      }}
+                    >
                       <span className="stop-number">{String(i + 1).padStart(2, "0")}</span>
                       <img src={`/scenes/${s.project.id}.webp`} alt="" loading="lazy" />
-                      <span className="index-name"><strong>{s.project.name[locale]}</strong><small>{s.location[locale]}</small></span>
+                      <span className="index-name">
+                        <span className="index-title-row">
+                          <strong>{s.project.name[locale]}</strong>
+                          <span className="index-tier-pill" data-tier={s.project.tier}>
+                            {s.project.tier === "flagship" ? copy.shell.tierLiveShort : copy.shell.tierLabShort}
+                          </span>
+                        </span>
+                        <span className="index-subtitle">{s.project.subtitle[locale]}</span>
+                        <small>{s.location[locale]}</small>
+                      </span>
                       {i === index ? <Check aria-hidden="true" size={17} /> : <ArrowRight aria-hidden="true" size={17} />}
                     </button>
                   </li>
@@ -199,23 +278,74 @@ export function App() {
           {panel === "details" && (
             <div className="detail-body">
               {project.liveUrl
-                ? <FlagshipCard project={project} locale={locale} clicks={counts(project.id)} repoClicks={counts(`${project.id}-repo`)}
-                    isTopLeader={top > 0 && counts(project.id) + counts(`${project.id}-repo`) === top} onTrackClick={handleTrackClick} />
-                : <LabCard project={project} locale={locale} clicks={counts(project.id)} onTrackClick={handleTrackClick} />}
+                ? (
+                  <FlagshipCard
+                    project={project}
+                    locale={locale}
+                    clicks={counts(project.id)}
+                    repoClicks={counts(`${project.id}-repo`)}
+                    isTopLeader={top > 0 && counts(project.id) + counts(`${project.id}-repo`) === top}
+                    onTrackClick={handleTrackClick}
+                  />
+                )
+                : (
+                  <LabCard
+                    project={project}
+                    locale={locale}
+                    clicks={counts(project.id)}
+                    onTrackClick={handleTrackClick}
+                  />
+                )}
             </div>
           )}
 
           {panel === "about" && (
             <div className="about-body">
-              <p className="about-location"><MapPin size={14} aria-hidden="true" />{copy.hero.badge}</p>
-              <p>{copy.hero.subtitle}</p>
-              <a className="about-link" href={SOCIAL_LINKS[0].url} target="_blank" rel="noopener noreferrer"
-                onClick={() => handleTrackClick(SOCIAL_LINKS[0].id)}><Github size={16} aria-hidden="true" />GitHub<ArrowUpRight size={14} aria-hidden="true" /></a>
-              <CyberCompanion locale={locale} mood={mood} quoteOverride={reaction === null ? null : copy.companion.clickReactions[reaction]} unitPokes={telemetry.unitPokes} onPoke={handleUnitPoke} />
+              <div className="about-intro">
+                <p className="about-location"><MapPin size={14} aria-hidden="true" />{copy.hero.badge}</p>
+                <p>{copy.hero.subtitle}</p>
+                <div className="about-actions">
+                  <a
+                    className="about-link"
+                    href={SOCIAL_LINKS[0].url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => handleTrackClick(SOCIAL_LINKS[0].id)}
+                  >
+                    <Github size={15} aria-hidden="true" />
+                    <span>GitHub</span>
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                  <button
+                    type="button"
+                    className="about-link-secondary"
+                    onClick={() => setPanel("stats")}
+                  >
+                    <BarChart3 size={14} aria-hidden="true" />
+                    <span>{titles.stats}</span>
+                  </button>
+                </div>
+              </div>
+              <CyberCompanion
+                locale={locale}
+                mood={mood}
+                quoteOverride={reaction === null ? null : copy.companion.clickReactions[reaction]}
+                unitPokes={telemetry.unitPokes}
+                onPoke={handleUnitPoke}
+              />
             </div>
           )}
 
-          {panel === "stats" && <div className="stats-body"><TelemetryConsole locale={locale} telemetry={telemetry} isRefreshing={isRefreshing} onRefresh={refreshTelemetry} /></div>}
+          {panel === "stats" && (
+            <div className="stats-body">
+              <TelemetryConsole
+                locale={locale}
+                telemetry={telemetry}
+                isRefreshing={isRefreshing}
+                onRefresh={refreshTelemetry}
+              />
+            </div>
+          )}
         </PortfolioDialog>
       )}
     </div>

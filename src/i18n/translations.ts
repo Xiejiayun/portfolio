@@ -89,6 +89,14 @@ export const COPY = {
       note: "Q-09 的造型和互动音效由我设计，声音在浏览器中实时合成。",
       backToTop: "返回顶部",
     },
+    shell: {
+      tierLive: "在线作品",
+      tierLab: "开源实验室",
+      tierLiveShort: "在线",
+      tierLabShort: "开源",
+      indexSubtitle: "共 9 个站点，按产品类型筛选或直接跳转。",
+      aboutSubtitle: "关于作者与工作坊智械伙伴 Q-09。",
+    },
   },
   en: {
     nav: {
@@ -177,6 +185,14 @@ export const COPY = {
       copyright: "JEREMY XIE",
       note: "I designed Q-09 and its sounds. Each chirp is synthesized in your browser.",
       backToTop: "Back to top",
+    },
+    shell: {
+      tierLive: "Live product",
+      tierLab: "Open-source lab",
+      tierLiveShort: "Live",
+      tierLabShort: "Lab",
+      indexSubtitle: "All 9 Tatooine stops — filter by tier or jump straight in.",
+      aboutSubtitle: "Meet the maker and workshop droid Q-09.",
     },
   },
 } as const;
