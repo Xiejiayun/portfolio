@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="72%">
+      <stop offset="0%" stop-color="#0d1f13"/>
+      <stop offset="100%" stop-color="#050b07"/>
+    </radialGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000000" fill-opacity="0.24"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#bg)"/>
+
+  <!-- Terminal Window Frame -->
+  <rect x="20" y="18" width="760" height="414" rx="4" stroke="#42ff7b" stroke-opacity="0.45" stroke-width="1.5" fill="#060f09" fill-opacity="0.8"/>
+  <line x1="20" y1="50" x2="780" y2="50" stroke="#42ff7b" stroke-opacity="0.3" stroke-width="1"/>
+  <circle cx="40" cy="34" r="4" fill="#42ff7b" fill-opacity="0.75"/>
+  <circle cx="56" cy="34" r="4" fill="#ffbe42" fill-opacity="0.75"/>
+  <circle cx="72" cy="34" r="4" fill="#42ff7b" fill-opacity="0.28"/>
+  <text x="96" y="38" fill="#78cf93" font-family="ui-monospace, Consolas, monospace" font-size="12" letter-spacing="1">STICKERJAM://STUDIO · SHEET=3x2 · BG_REMOVE=ON</text>
+  <text x="698" y="38" fill="#ffbe42" font-family="ui-monospace, Consolas, monospace" font-size="12">● 18 STYLES</text>
+
+  <!-- 3x2 Sticker Sheet Grid -->
+  <g stroke="#42ff7b" stroke-opacity="0.45" stroke-dasharray="5 4" stroke-width="1.2">
+    <rect x="62" y="72" width="212" height="142" rx="3" fill="#09170e"/>
+    <rect x="294" y="72" width="212" height="142" rx="3" fill="#09170e"/>
+    <rect x="526" y="72" width="212" height="142" rx="3" fill="#09170e"/>
+    <rect x="62" y="232" width="212" height="142" rx="3" fill="#09170e"/>
+    <rect x="294" y="232" width="212" height="142" rx="3" fill="#09170e"/>
+    <rect x="526" y="232" width="212" height="142" rx="3" fill="#141008" stroke="#ffbe42" stroke-opacity="0.7"/>
+  </g>
+
+  <!-- Sticker 01: Pixel Frog -->
+  <g transform="translate(128, 92)" filter="url(#glow)">
+    <rect x="16" y="0" width="16" height="16" fill="#42ff7b"/>
+    <rect x="48" y="0" width="16" height="16" fill="#42ff7b"/>
+    <rect x="20" y="4" width="8" height="8" fill="#050b07"/>
+    <rect x="52" y="4" width="8" height="8" fill="#050b07"/>
+    <rect x="8" y="16" width="64" height="40" fill="#42ff7b"/>
+    <rect x="0" y="24" width="80" height="24" fill="#42ff7b"/>
+    <rect x="20" y="36" width="40" height="8" fill="#050b07"/>
+    <rect x="16" y="56" width="16" height="12" fill="#2bc45d"/>
+    <rect x="48" y="56" width="16" height="12" fill="#2bc45d"/>
+    <rect x="12" y="30" width="8" height="6" fill="#ffbe42"/>
+    <rect x="60" y="30" width="8" height="6" fill="#ffbe42"/>
+  </g>
+  <text x="168" y="198" text-anchor="middle" fill="#78cf93" font-family="ui-monospace, Consolas, monospace" font-size="11">[01] FROG_OK.PNG</text>
+
+  <!-- Sticker 02: Pixel Treasure Chest -->
+  <g transform="translate(360, 96)" filter="url(#glow)">
+    <rect x="8" y="8" width="64" height="16" fill="#ffbe42"/>
+    <rect x="4" y="24" width="72" height="40" fill="#42ff7b"/>
+    <rect x="4" y="24" width="72" height="8" fill="#050b07"/>
+    <rect x="32" y="20" width="16" height="20" fill="#ffbe42"/>
+    <rect x="36" y="26" width="8" height="8" fill="#050b07"/>
+    <rect x="12" y="40" width="16" height="16" fill="#0a1f12"/>
+    <rect x="52" y="40" width="16" height="16" fill="#0a1f12"/>
+  </g>
+  <text x="400" y="198" text-anchor="middle" fill="#78cf93" font-family="ui-monospace, Consolas, monospace" font-size="11">[02] LOOT_BOX.PNG</text>
+
+  <!-- Sticker 03: Pixel Cat -->
+  <g transform="translate(592, 92)" filter="url(#glow)">
+    <rect x="8" y="0" width="12" height="16" fill="#42ff7b"/>
+    <rect x="60" y="0" width="12" height="16" fill="#42ff7b"/>
+    <rect x="8" y="16" width="64" height="48" fill="#42ff7b"/>
+    <rect x="20" y="28" width="10" height="10" fill="#050b07"/>
+    <rect x="50" y="28" width="10" height="10" fill="#050b07"/>
+    <rect x="36" y="38" width="8" height="6" fill="#ffbe42"/>
+    <rect x="28" y="46" width="24" height="6" fill="#050b07"/>
+    <rect x="0" y="36" width="8" height="4" fill="#78cf93"/>
+    <rect x="72" y="36" width="8" height="4" fill="#78cf93"/>
+  </g>
+  <text x="632" y="198" text-anchor="middle" fill="#78cf93" font-family="ui-monospace, Consolas, monospace" font-size="11">[03] CAT_HYPE.PNG</text>
+
+  <!-- Sticker 04: Pixel Coffee -->
+  <g transform="translate(132, 252)" filter="url(#glow)">
+    <rect x="20" y="0" width="6" height="12" fill="#ffbe42"/>
+    <rect x="38" y="4" width="6" height="10" fill="#ffbe42"/>
+    <rect x="10" y="18" width="46" height="46" fill="#42ff7b"/>
+    <rect x="56" y="26" width="14" height="24" stroke="#42ff7b" stroke-width="6" fill="none"/>
+    <rect x="18" y="28" width="30" height="8" fill="#050b07"/>
+    <rect x="18" y="44" width="22" height="6" fill="#050b07"/>
+  </g>
+  <text x="168" y="358" text-anchor="middle" fill="#78cf93" font-family="ui-monospace, Consolas, monospace" font-size="11">[04] COFFEE_DEV.PNG</text>
+
+  <!-- Sticker 05: Pixel Rocket / Starship -->
+  <g transform="translate(360, 248)" filter="url(#glow)">
+    <rect x="34" y="0" width="12" height="12" fill="#ffbe42"/>
+    <rect x="26" y="12" width="28" height="40" fill="#42ff7b"/>
+    <rect x="34" y="22" width="12" height="12" fill="#050b07"/>
+    <rect x="14" y="38" width="12" height="18" fill="#42ff7b"/>
+    <rect x="54" y="38" width="12" height="18" fill="#42ff7b"/>
+    <rect x="32" y="54" width="16" height="14" fill="#ffbe42"/>
+  </g>
+  <text x="400" y="358" text-anchor="middle" fill="#78cf93" font-family="ui-monospace, Consolas, monospace" font-size="11">[05] SHIP_GO.PNG</text>
+
+  <!-- Sticker 06: Export Pack Action -->
+  <g transform="translate(592, 254)" filter="url(#glow)">
+    <polygon points="40,0 49,24 74,24 54,38 62,62 40,47 18,62 26,38 6,24 31,24" stroke="#ffbe42" stroke-width="3" fill="#ffbe42" fill-opacity="0.22"/>
+  </g>
+  <text x="632" y="358" text-anchor="middle" fill="#ffbe42" font-family="ui-monospace, Consolas, monospace" font-size="11">[06] EXPORT_PACK.ZIP</text>
+
+  <!-- Bottom Terminal Status Bar -->
+  <line x1="20" y1="396" x2="780" y2="396" stroke="#42ff7b" stroke-opacity="0.3" stroke-width="1"/>
+  <text x="38" y="418" fill="#42ff7b" font-family="ui-monospace, Consolas, monospace" font-size="11.5">&gt; stickerjam --slice=original --export=wechat,telegram</text>
+  <text x="670" y="418" fill="#78cf93" font-family="ui-monospace, Consolas, monospace" font-size="11.5">R2 · CANVAS · OK</text>
+
+  <rect width="800" height="450" fill="url(#scan)"/>
+</svg>

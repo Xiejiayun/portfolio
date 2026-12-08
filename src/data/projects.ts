@@ -49,29 +49,29 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
     liveUrl: "https://loomind.jeremyxie.com",
     repoUrl: "https://github.com/Xiejiayun/loomind",
     preview: {
-      src: "/previews/loomind.webp",
+      src: "/previews/loomind-terminal.svg",
       alt: {
-        zh: "Loomind 深色工作区入口和下方的导图预览",
-        en: "Loomind’s dark workspace landing page with a mind map preview",
+        zh: "Loomind 终端风格思维导图界面：中心节点向外展开分支与协作光标",
+        en: "Terminal-style mind map visualization of Loomind with branching nodes and collaborator cursor",
       },
     },
     category: {
-      zh: "效率与 AI 共创",
+      zh: "AI 协作画布",
       en: "AI Productivity",
     },
     description: {
-      zh: "和同伴在一张画布上整理想法，让 AI 帮忙展开分支。完成后，沿着导图逐步讲解，或把它导出成幻灯片。",
-      en: "Sketch ideas on a shared canvas and let AI help expand a branch. Present the map one step at a time or export it as a slide deck.",
+      zh: "在一张多人实时画布上梳理想法，让 AI 帮忙展开分支。完成后可沿着导图逐步演示，或直接导出矢量 PDF 与 PPTX。",
+      en: "Sketch ideas on a shared real-time canvas with AI branch expansion. Present node by node or export to vector PDF and PPTX.",
     },
     highlights: {
-      zh: ["9 种导图结构，14 套模板", "多人同步编辑与版本回溯", "导入 .xmind，导出矢量 PDF 或 PPTX"],
-      en: ["9 map structures and 14 templates", "Live editing with version history", "Import .xmind and export vector PDF or PPTX"],
+      zh: ["9 种导图结构，14 套模板", "Loro CRDT 多人同步与版本回溯", "导入 .xmind，导出 PDF / PPTX"],
+      en: ["9 map structures & 14 templates", "Loro CRDT live sync & history", "Import .xmind, export PDF / PPTX"],
     },
     techStack: ["React 19", "TypeScript", "Loro CRDT", "Cloudflare Workers", "D1"],
   },
   {
     id: "sticker",
-    name: { zh: "贴纸酱 StickerJam", en: "StickerJam" },
+    name: { zh: "StickerJam", en: "StickerJam" },
     subtitle: {
       zh: "AI 表情包工坊",
       en: "AI sticker studio",
@@ -81,10 +81,10 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
     liveUrl: "https://sticker.jeremyxie.com",
     repoUrl: "https://github.com/Xiejiayun/sticker",
     preview: {
-      src: "/previews/sticker.webp",
+      src: "/previews/sticker-terminal.svg",
       alt: {
-        zh: "贴纸酱的三种画风样例，分别是宝箱、青蛙和机器人贴纸",
-        en: "StickerJam samples showing a pixel-art treasure chest, an illustrated frog and a toy robot",
+        zh: "StickerJam 终端风格表情包切图网格，展示像素风青蛙、宝箱、猫咪与飞船贴纸",
+        en: "Terminal-style pixel sticker sheet preview for StickerJam with grid slice guides",
       },
     },
     category: {
@@ -92,46 +92,46 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
       en: "AI Creative Studio",
     },
     description: {
-      zh: "从一张照片或一句描述开始，一次生成 9 张或 16 张同角色表情。在浏览器里切图、去背景，再打包发到微信或 Telegram。",
-      en: "Start with a photo or a prompt to make 9 or 16 stickers of the same character. Slice the sheet, remove backgrounds and export a pack for WeChat or Telegram.",
+      zh: "从一张照片或一句描述开始，一次生成 9~16 张同角色表情包。在浏览器中精准切图、去背景并打包导出至微信或 Telegram。",
+      en: "Start from a photo or prompt to generate 9–16 consistent character stickers. Slice at original resolution, remove backgrounds, and export packs.",
     },
     highlights: {
-      zh: ["18 种画风，19 套聊天主题", "按原始分辨率切图", "支持 12 种语言"],
-      en: ["18 art styles and 19 themes", "Slice at the original resolution", "Available in 12 languages"],
+      zh: ["18 种画风，19 套聊天主题", "浏览器内原分辨率切图与去背景", "支持 12 种语言与一键打包"],
+      en: ["18 art styles & 19 chat themes", "In-browser original-res slicing", "12 languages & pack export"],
     },
     techStack: ["Next.js", "TypeScript", "Cloudflare R2", "OpenNext", "Canvas"],
   },
   {
     id: "games",
-    name: { zh: "3DGames Arcade", en: "3DGames Arcade" },
+    name: { zh: "3D Game Center", en: "3D Game Center" },
     subtitle: {
-      zh: "浏览器 3D 游戏厅",
-      en: "A 3D arcade for the browser",
+      zh: "浏览器 3D 游戏中心",
+      en: "Browser 3D game center",
     },
     tier: "flagship",
     accent: "amber",
     liveUrl: "https://game.jeremyxie.com",
     repoUrl: "https://github.com/Xiejiayun/3DGames",
     preview: {
-      src: "/previews/games.webp",
+      src: "/previews/games-terminal.svg",
       alt: {
-        zh: "《棱镜密室》实机画面，光束在多层石台之间反射",
-        en: "A Prism Vault puzzle with beams of light bouncing between stone platforms",
+        zh: "3D Game Center 终端线框风格第一人称 3D 枪击游戏画面，准星锁定空中目标并发射激光",
+        en: "Terminal-style 3D wireframe first-person shooter gameplay screen for 3D Game Center",
       },
     },
     category: {
-      zh: "3D WebGL 互动娱乐",
-      en: "3D WebGL Arcade",
+      zh: "3D WebGL 游戏",
+      en: "3D WebGL Games",
     },
     description: {
-      zh: "八款用 Three.js 做的小游戏。可以在《极速卡丁车》跑一圈，在《棱镜密室》用镜子引导光束，也可以到《浮空要塞》守住一座岛。",
-      en: "Eight games built with Three.js. Take a lap in Turbo Kart, guide light through mirrors in Prism Vault, or defend a floating island in Skyhold Bastion.",
+      zh: "多款基于 Three.js 打造的浏览器 3D 游戏合集，包含第一人称射击、极速赛车、光束解谜与空岛塔防，无需下载即开即玩。",
+      en: "A collection of Three.js 3D browser games featuring first-person shooting, arcade racing, light puzzles, and island defense—playable instantly.",
     },
     highlights: {
-      zh: ["在浏览器中直接游玩", "通过实机截图选择游戏", "中英文游戏大厅"],
-      en: ["Play directly in the browser", "Choose a game from in-game screenshots", "English and Chinese arcade menu"],
+      zh: ["浏览器零下载 60fps 畅玩", "涵盖 3D 射击、竞速、解谜等玩法", "中英文双语游戏大厅"],
+      en: ["Zero-install 60fps WebGL play", "3D shooter, racing, puzzle & defense", "Bilingual EN / ZH game lobby"],
     },
-    techStack: ["Three.js", "WebGL", "HTML5 Audio", "Cloudflare Workers"],
+    techStack: ["Three.js", "WebGL", "TypeScript", "Cloudflare Workers"],
   },
 ];
 
@@ -235,12 +235,12 @@ export const LAB_PROJECTS: ProjectItem[] = [
       en: "Observability",
     },
     description: {
-      zh: "在 Windows 桌面查看多个 Copilot 账号的额度和本机用量记录。点一下桌面小宠物，就能打开监控台。",
-      en: "Check account quotas and local usage records on Windows. Click a desktop pet to open the dashboard and switch between Copilot accounts.",
+      zh: "在 Windows 桌面查看多个 Copilot 账号的额度和本机用量记录。",
+      en: "Check account quotas and local usage records on Windows across multiple Copilot accounts.",
     },
     highlights: {
-      zh: ["单文件 EXE · 无需 Electron", "10 款可爱桌面交互小挂件"],
-      en: ["Single Windows executable", "10 interactive desktop pets"],
+      zh: ["单文件 EXE · 无需 Electron", "多账号额度与本机用量统计"],
+      en: ["Single Windows executable", "Multi-account quota & usage stats"],
     },
     techStack: ["JavaScript", "SQLite", "WebView2", "Tailwind"],
   },
@@ -291,7 +291,7 @@ export const LAB_PROJECTS: ProjectItem[] = [
       en: "Install engineering workflows as agent skills, including one that develops, verifies and merges a change from its own Git worktree.",
     },
     highlights: {
-      zh: ["兼容三大主流 AI 编码 Agent", "包含 Worktree 自动交付等工程流"],
+      zh: ["兼容主流 AI 编码 Agent", "包含 Worktree 自动交付等工程流"],
       en: ["Cross-agent Skills CLI ready", "Includes worktree autopilot workflows"],
     },
     techStack: ["PowerShell", "Shell", "Agent Skills"],
