@@ -48,7 +48,8 @@ function loadLocalFallback(now = new Date()): ClientTelemetrySnapshot {
   }
   if (!saved || typeof saved.generatedAt !== "string") return base;
 
-  const elapsedHours = Math.floor(now.getTime() / HOUR_MS) -
+  const elapsedHours =
+    Math.floor(now.getTime() / HOUR_MS) -
     Math.floor(Date.parse(saved.generatedAt) / HOUR_MS);
   const savedTrend = saved.hourlyTrend;
   return {
@@ -56,9 +57,10 @@ function loadLocalFallback(now = new Date()): ClientTelemetrySnapshot {
     totalClicks: saved.totalClicks ?? 0,
     pageViews: saved.pageViews ?? 0,
     unitPokes: saved.unitPokes ?? 0,
-    todayClicks: saved.generatedAt.slice(0, 10) === base.generatedAt.slice(0, 10)
-      ? saved.todayClicks ?? 0
-      : 0,
+    todayClicks:
+      saved.generatedAt.slice(0, 10) === base.generatedAt.slice(0, 10)
+        ? saved.todayClicks ?? 0
+        : 0,
     links: { ...base.links, ...saved.links },
     recentPulses: Array.isArray(saved.recentPulses) ? saved.recentPulses : [],
     hourlyTrend: base.hourlyTrend.map((bucket, index) => {
@@ -87,15 +89,20 @@ export async function fetchTelemetry(): Promise<ClientTelemetrySnapshot> {
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = (await res.json()) as ClientTelemetrySnapshot;
+    if (!data || typeof data.totalClicks !== "number" || !data.links) {
+      throw new Error("Unrecognized telemetry snapshot");
+    }
     return data;
   } catch {
     return loadLocalFallback();
   }
 }
 
+export const fetchStats = fetchTelemetry;
+
 async function recordPageVisit(): Promise<number | null> {
   try {
-    const res = await fetch("/api/visit", { method: "POST" });
+    const res = await fetch("/api/visit", { method: "POST", keepalive: true });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = (await res.json()) as { pageViews?: number };
     return typeof data.pageViews === "number" ? data.pageViews : null;
@@ -110,12 +117,14 @@ async function recordPageVisit(): Promise<number | null> {
 // React may replay the mount effect in development. Count each loaded document once.
 let visit: Promise<number | null> | undefined;
 export function trackPageVisit(): Promise<number | null> {
-  return visit ??= recordPageVisit();
+  return (visit ??= recordPageVisit());
 }
+
+export const trackVisit = trackPageVisit;
 
 export async function trackUnitPoke(): Promise<number | null> {
   try {
-    const res = await fetch("/api/poke", { method: "POST" });
+    const res = await fetch("/api/poke", { method: "POST", keepalive: true });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = (await res.json()) as { unitPokes?: number };
     return typeof data.unitPokes === "number" ? data.unitPokes : null;
@@ -127,7 +136,11 @@ export async function trackUnitPoke(): Promise<number | null> {
   }
 }
 
-export async function trackLinkClick(linkId: string): Promise<ClientTelemetrySnapshot> {
+/**
+ * Silently records an outbound link click via POST /api/click without triggering
+ * any GET /api/stats read. Falls back to local browser storage on static hosts.
+ */
+export async function trackClick(linkId: string): Promise<void> {
   try {
     const payload = JSON.stringify({ linkId });
     const res = await fetch("/api/click", {
@@ -137,23 +150,28 @@ export async function trackLinkClick(linkId: string): Promise<ClientTelemetrySna
       keepalive: true,
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    // Some static hosts serve index.html with HTTP 200 for unmatched requests.
-    const result = await res.json() as { ok?: boolean };
+    const result = (await res.json()) as { ok?: boolean };
     if (!result.ok) throw new Error("Unrecognized click response");
-    return fetchTelemetry();
   } catch {
     const local = loadLocalFallback();
     const link = local.links[linkId];
-    if (!link) return local;
+    if (!link) return;
     local.totalClicks++;
     local.todayClicks++;
-    local.links[linkId] = { linkId, clicks: link.clicks + 1, lastClickedAt: local.generatedAt };
+    local.links[linkId] = {
+      linkId,
+      clicks: link.clicks + 1,
+      lastClickedAt: local.generatedAt,
+    };
     local.recentPulses = [
       { linkId, createdAt: local.generatedAt, country: "LOCAL", device: "unknown" },
       ...local.recentPulses,
     ].slice(0, 12);
     local.hourlyTrend[local.hourlyTrend.length - 1].clicks++;
     saveLocalFallback(local);
-    return local;
   }
+}
+
+export async function trackLinkClick(linkId: string): Promise<void> {
+  return trackClick(linkId);
 }

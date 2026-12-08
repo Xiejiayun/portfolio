@@ -1,6 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#30261f"/>
-  <circle cx="27" cy="24" r="10" fill="#ffd398"/>
-  <circle cx="45" cy="17" r="4.4" fill="#ed956e"/>
-  <path d="M7 39c10-1 15-7 24-7 9 0 14 7 26 6M8 46c10-.4 19-5.8 28-5.5 8 .2 13 3.8 20 3.5M13 51.5c9 .4 16-2.9 23-3.1 6-.2 10 1.6 15 1.7" stroke="#deb180" stroke-width="2.3" stroke-linecap="round"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0b0e14"/>
+  <rect x="3.5" y="3.5" width="57" height="57" rx="12.5" stroke="#232d40" stroke-width="1.5"/>
+  <!-- Outer tactical reticle ring -->
+  <circle cx="32" cy="32" r="21" stroke="#38d9f5" stroke-opacity=".34" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <!-- Corner targeting brackets -->
+  <path d="M12 19v-7h7M45 12h7v7M12 45v7h7M45 52h7v-7" stroke="#38d9f5" stroke-width="1.6" stroke-linecap="square"/>
+  <!-- Twin binary suns over horizon reticle -->
+  <circle cx="27" cy="27" r="8.5" fill="#f2b352"/>
+  <circle cx="43.5" cy="20.5" r="4.2" fill="#38d9f5"/>
+  <!-- Horizon scanlines -->
+  <path d="M13 40h38" stroke="#f2b352" stroke-width="2" stroke-linecap="round"/>
+  <path d="M18 45.5h28" stroke="#38d9f5" stroke-opacity=".75" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M25 50.5h14" stroke="#8d9bb3" stroke-opacity=".65" stroke-width="1.4" stroke-linecap="round"/>
 </svg>
