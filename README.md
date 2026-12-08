@@ -1,20 +1,33 @@
-# Jeremy Xie · Cyber Portfolio
+# Jeremy Xie · 塔图因作品之旅
 
-Jeremy Xie 的中英双语个人主页，展示独立产品和开源项目。前端使用 React、TypeScript 和 Vite，Cloudflare Worker 提供点击统计，D1 保存累计数据。
+Jeremy Xie 的中英双语个人主页。九个项目分布在九个塔图因 3D 场景中。从拉尔斯水汽农场的 Loomind 出发，经过莫斯埃斯帕集市的贴纸酱和邦塔赛车整备区的 3DGames，最后到达贾瓦沙行车补给站的 xstack。
 
-## 亮点功能
+## 浏览作品
 
-- **旗舰上线产品矩阵**：展示 [Loomind](https://loomind.jeremyxie.com)、[贴纸酱 StickerJam](https://sticker.jeremyxie.com)、[3DGames Arcade](https://game.jeremyxie.com) 三款独立子域名产品，每张卡片实时展示点击计数与人气冠军标签。
-- **开源实验室（Open-Source Foundry）**：收录 Artoo、AcornCards、Aerial、PilotMeter、PPTX OOXML Kernel、xstack，支持按类别筛选。
-- **互动伙伴 Q-09** 的光学透镜随指针移动，点击后会回应，音效由 Web Audio API 合成。
-- **趣味点击遥测控制台（Edge Telemetry）**：
-  - `POST /api/click` & `GET /go/:id`：统计每条产品/源码链接的点击量；
-  - `GET /api/stats`：提供人气排行榜、12 小时点击脉冲波形图（UTC）、实时跃迁终端流；
-  - `POST /api/visit` 与 `POST /api/poke` 分别累计页面浏览量与 Q-09 互动次数。
-  - 活动流展示最近 12 次点击。D1 保存链接标识、UTC 时间、国家或地区代码和设备类别。未绑定 D1 时，计数保存在当前 Worker 实例的内存中。仅打开静态前端时，控制台显示当前浏览器的本地统计。
-- **中英双语切换**：默认中文，切换后会记住语言偏好，并保留当前的项目筛选。
+- 使用上一站、下一站按钮或键盘左右方向键沿路线切换。在触屏上可以横向滑动场景。
+- 选择「环视场景」后，可以拖动画面或使用旋转按钮观察地标，选择「结束环视」返回浏览。
+- 打开项目索引可以直接跳到指定作品。在站点内可切换中文和英文。
+- 三款在线产品提供体验和源码入口，六个开源工具提供 GitHub 仓库入口。场景共用同一份项目数据。[项目数据](src/data/projects.ts) · [场景顺序和中英文描述](src/data/expedition.ts)
+- 打开项目详情可查看作品介绍和技术栈。「关于」中可以与 Q-09 互动，「统计」中可以查看哪些作品获得了点击。
 
-三张作品预览分别使用 Loomind 主页截图、StickerJam 项目内的画风示例，以及 3DGames 的《棱镜密室》实机截图。图片和 Space Grotesk 字体随站点提供。
+## 场景和素材
+
+塔图因场景使用 Three.js 和 WebGL。沙丘、双日、建筑和载具通过代码生成，九个站点各有一组地标模型。场景加载期间或设备无法使用 WebGL 时，页面显示由同一渲染器导出的 WebP 静帧。[场景静帧](public/scenes/)
+
+三张产品预览分别来自 Loomind 的主页截图、StickerJam 仓库的画风示例和 3DGames 的《棱镜密室》实机截图。Q-09 的提示音由 Web Audio API 实时合成。Space Grotesk 字体随站点提供。[游戏预览图许可](public/previews/3DGames-LICENSE.txt) · [字体许可](public/fonts/OFL.txt)
+
+## 统计接口
+
+| 接口 | 用途 |
+| --- | --- |
+| `POST /api/visit` | 记录一次页面浏览。 |
+| `POST /api/click` | 按链接 ID 记录作品或仓库的出站点击。 |
+| `GET /go/:id` | 记录点击后将访客重定向到对应地址。 |
+| `GET /api/stats` | 返回链接累计点击、UTC 当日和最近 12 小时的点击量、最近 12 次点击，以及浏览和互动计数。 |
+| `POST /api/poke` | 累加 Q-09 互动计数。 |
+| `GET /api/health` | 返回服务状态和存储模式。 |
+
+Cloudflare Worker 使用 D1 保存统计。点击记录包括链接 ID、UTC 时间、国家或地区代码和设备类别。未绑定 D1 时，当前 Worker 实例使用内存计数。仅运行静态前端时，统计保存在当前浏览器。
 
 ## 本地开发与验证
 
@@ -22,7 +35,7 @@ Jeremy Xie 的中英双语个人主页，展示独立产品和开源项目。前
 
 ```bash
 npm ci
-npm test              # 验证统计、跳转、浏览器回退和项目数据
+npm test              # 验证场景与项目的对应关系、链接、统计和浏览器回退
 npm run build         # TypeScript 校验 + Vite 生产构建
 npm run dev           # 启动 Vite 前端热更新预览 (http://localhost:5173)
 ```
