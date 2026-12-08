@@ -32,7 +32,7 @@ export function AboutColophon({
           <div className="section-kicker-row">
             <span className="mono-index">{copy.indexCode}</span>
             <span className="section-rule" aria-hidden="true" />
-            <span className="mono-count">OUTER RIM // SUZHOU</span>
+            <span className="mono-count">{copy.locationTag}</span>
           </div>
           <div className="section-title-grid">
             <h2 id="about-heading">{copy.title}</h2>
@@ -42,9 +42,7 @@ export function AboutColophon({
 
         <div className="about-grid">
           <div className="about-col-bio">
-            <div className="dossier-card">
-              <span className="holo-corner holo-tl" aria-hidden="true" />
-              <span className="holo-corner holo-br" aria-hidden="true" />
+            <div className="editorial-card">
               <p className="about-lead">{copy.bioLead}</p>
               <p className="about-body-text">{copy.bioBody}</p>
 
@@ -54,7 +52,7 @@ export function AboutColophon({
                   {copy.focusItems.map((item) => (
                     <li key={item}>
                       <span className="editorial-dash" aria-hidden="true">
-                        ▸
+                        —
                       </span>
                       <span>{item}</span>
                     </li>
@@ -77,7 +75,7 @@ export function AboutColophon({
               </div>
             </div>
 
-            <div className="colophon-card">
+            <div className="editorial-card colophon-card">
               <span className="micro-label">{copy.stackTitle}</span>
               <dl className="toolkit-list">
                 {copy.stackGroups.map((group) => (

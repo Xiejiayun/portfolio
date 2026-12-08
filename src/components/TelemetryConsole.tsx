@@ -28,19 +28,19 @@ interface TelemetryConsoleProps {
 }
 
 const BAR_COLORS: Record<AccentTone, string> = {
-  cyan: "from-sky-500/90 to-sky-300",
-  magenta: "from-orange-500/90 to-amber-300",
-  amber: "from-amber-500 to-[#ffce91]",
-  violet: "from-amber-600/90 to-orange-300",
-  emerald: "from-emerald-500/90 to-emerald-300",
+  cyan: "from-[#24476e] to-[#4f7aa6]",
+  magenta: "from-[#9c2f5b] to-[#c95b87]",
+  amber: "from-[#a64d1f] to-[#d07a45]",
+  violet: "from-[#5e3fa3] to-[#876bc7]",
+  emerald: "from-[#1e7e5c] to-[#3fa37d]",
 };
 
 const RANK_DOT_COLORS: Record<AccentTone, string> = {
-  cyan: "bg-sky-300",
-  magenta: "bg-orange-300",
-  amber: "bg-[#ffce91]",
-  violet: "bg-amber-300",
-  emerald: "bg-emerald-300",
+  cyan: "bg-[#2563eb]",
+  magenta: "bg-[#b8326a]",
+  amber: "bg-[#b85d19]",
+  violet: "bg-[#6d49b8]",
+  emerald: "bg-[#1e7e5c]",
 };
 
 export function TelemetryConsole({
@@ -102,17 +102,17 @@ export function TelemetryConsole({
 
   const storageBadgeColor =
     telemetry.source === "d1"
-      ? "border-emerald-300/30 bg-emerald-500/12 text-emerald-200"
+      ? "border-[#1e7e5c]/30 bg-[#1e7e5c]/10 text-[#155d44]"
       : telemetry.source === "memory"
-      ? "border-sky-300/30 bg-sky-500/12 text-sky-200"
-      : "border-amber-300/30 bg-amber-500/12 text-[#ffce91]";
+      ? "border-[var(--accent-secondary-border)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]"
+      : "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-strong)]";
 
   const storageDotColor =
     telemetry.source === "d1"
-      ? "bg-emerald-400"
+      ? "bg-[#1e7e5c]"
       : telemetry.source === "memory"
-      ? "bg-sky-300"
-      : "bg-[#ffce91]";
+      ? "bg-[var(--accent-secondary)]"
+      : "bg-[var(--accent)]";
 
   const statusAnnouncement = isRefreshing
     ? zh
@@ -128,11 +128,11 @@ export function TelemetryConsole({
     <section
       id="telemetry"
       aria-label={copy.title}
-      className="rounded-xl bg-[#0f141e] text-[#eef2f7]"
+      className="rounded-xl bg-[var(--surface)] text-[var(--ink)]"
     >
       {/* Compact toolbar */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 border-b border-[#232d40] pb-3.5">
-        <div className="flex min-w-0 flex-wrap items-center gap-2 font-mono text-[11px] text-[#8d9bb3]">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--hairline)] pb-3.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--muted)]">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium ${storageBadgeColor}`}
           >
@@ -154,8 +154,8 @@ export function TelemetryConsole({
           </span>
 
           {updatedTimeText && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#232d40] bg-[#161d2b] px-2.5 py-1 tabular-nums text-[#cfd8e6]">
-              <Clock className="h-3 w-3 shrink-0 text-[#38d9f5]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--surface-tint)] px-2.5 py-1 tabular-nums text-[var(--ink-soft)]">
+              <Clock className="h-3 w-3 shrink-0 text-[var(--accent-secondary)]" aria-hidden="true" />
               <time dateTime={telemetry.generatedAt}>{updatedTimeText}</time>
             </span>
           )}
@@ -170,7 +170,7 @@ export function TelemetryConsole({
             onClick={onRefresh}
             disabled={isRefreshing}
             aria-busy={isRefreshing}
-            className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#f2b352]/40 bg-[#161d2b] px-3.5 py-1.5 font-mono text-xs font-semibold text-[#f2b352] transition hover:border-[#f2b352] hover:bg-[#1e2738] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38d9f5] disabled:cursor-wait disabled:opacity-60"
+            className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[var(--accent-border)] bg-[var(--surface)] px-3.5 py-1.5 font-mono text-xs font-semibold text-[var(--accent)] transition hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-wait disabled:opacity-60"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 shrink-0 ${isRefreshing ? "animate-spin" : ""}`}
@@ -183,56 +183,56 @@ export function TelemetryConsole({
 
       {/* Top 4 KPI tiles */}
       <div className="mb-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-[#232d40] bg-[#131926] p-4 shadow-[inset_0_1px_0_rgba(56,217,245,0.08)]">
-          <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[#8d9bb3]">
+        <div className="rounded-xl border border-[var(--hairline)] bg-[var(--canvas)] p-4">
+          <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
             <span>{copy.cardTotalClicks}</span>
-            <Zap className="h-4 w-4 shrink-0 text-[#f2b352]" aria-hidden="true" />
+            <Zap className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
           </div>
-          <div className="mt-2 font-display text-3xl font-bold tracking-tight text-[#eef2f7] tabular-nums">
+          <div className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--ink)] tabular-nums">
             {telemetry.totalClicks.toLocaleString(displayLocale)}
           </div>
-          <div className="mt-1 font-mono text-[11px] text-[#38d9f5] tabular-nums">
+          <div className="mt-1 font-mono text-[11px] text-[var(--accent-secondary)] tabular-nums">
             {ALL_TRACKABLE_LINKS.length} {copy.trackedLinks}
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#232d40] bg-[#131926] p-4 shadow-[inset_0_1px_0_rgba(56,217,245,0.08)]">
-          <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[#8d9bb3]">
+        <div className="rounded-xl border border-[var(--hairline)] bg-[var(--canvas)] p-4">
+          <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
             <span>{copy.cardTodayClicks}</span>
-            <Flame className="h-4 w-4 shrink-0 text-[#f2b352]" aria-hidden="true" />
+            <Flame className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
           </div>
-          <div className="mt-2 font-display text-3xl font-bold tracking-tight text-[#eef2f7] tabular-nums">
+          <div className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--ink)] tabular-nums">
             {telemetry.todayClicks.toLocaleString(displayLocale)}
           </div>
-          <div className="mt-1 font-mono text-[11px] text-[#8d9bb3] tabular-nums">
+          <div className="mt-1 font-mono text-[11px] text-[var(--muted)] tabular-nums">
             {copy.cardPageViews}: {telemetry.pageViews.toLocaleString(displayLocale)}
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#232d40] bg-[#131926] p-4 shadow-[inset_0_1px_0_rgba(56,217,245,0.08)]">
-          <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[#8d9bb3]">
+        <div className="rounded-xl border border-[var(--hairline)] bg-[var(--canvas)] p-4">
+          <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
             <span>{copy.cardTopProduct}</span>
-            <Trophy className="h-4 w-4 shrink-0 text-[#f2b352]" aria-hidden="true" />
+            <Trophy className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
           </div>
           <div
-            className="mt-2 truncate font-display text-xl font-bold text-[#ffd07a]"
+            className="mt-2 truncate font-display text-xl font-bold text-[var(--accent-strong)]"
             title={topItem ? topItem.name : copy.noLeaderYet}
           >
             {topItem ? topItem.name : copy.noLeaderYet}
           </div>
           {topItem && (
-            <div className="mt-1 font-mono text-[11px] text-[#8d9bb3] tabular-nums">
+            <div className="mt-1 font-mono text-[11px] text-[var(--muted)] tabular-nums">
               {formatClicks(topItem.clicks)}
             </div>
           )}
         </div>
 
-        <div className="rounded-xl border border-[#232d40] bg-[#131926] p-4 shadow-[inset_0_1px_0_rgba(56,217,245,0.08)]">
-          <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[#8d9bb3]">
+        <div className="rounded-xl border border-[var(--hairline)] bg-[var(--canvas)] p-4">
+          <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
             <span>{copy.cardUnitPokes}</span>
-            <Cpu className="h-4 w-4 shrink-0 text-[#38d9f5]" aria-hidden="true" />
+            <Cpu className="h-4 w-4 shrink-0 text-[var(--accent-secondary)]" aria-hidden="true" />
           </div>
-          <div className="mt-2 font-display text-3xl font-bold tracking-tight text-[#eef2f7] tabular-nums">
+          <div className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--ink)] tabular-nums">
             {telemetry.unitPokes.toLocaleString(displayLocale)}
           </div>
         </div>
@@ -241,24 +241,24 @@ export function TelemetryConsole({
       {/* Main Console Grid: Leaderboard + 12h Trend + Recent Clicks */}
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Popularity Leaderboard (7 cols) */}
-        <div className="rounded-xl border border-[#232d40] bg-[#131926] p-5 shadow-[inset_0_1px_0_rgba(56,217,245,0.06)] lg:col-span-7">
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#232d40] pb-3">
+        <div className="rounded-xl border border-[var(--hairline)] bg-[var(--canvas)] p-5 lg:col-span-7">
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--hairline)] pb-3">
             <div className="flex items-center gap-2">
               <BarChart3
-                className="h-4 w-4 shrink-0 text-[#38d9f5]"
+                className="h-4 w-4 shrink-0 text-[var(--accent-secondary)]"
                 aria-hidden="true"
               />
-              <h3 className="font-display text-base font-bold text-[#eef2f7]">
+              <h3 className="font-display text-base font-bold text-[var(--ink)]">
                 {copy.leaderboardTitle}
               </h3>
             </div>
-            <span className="font-mono text-[11px] text-[#8d9bb3]">
+            <span className="font-mono text-[11px] text-[var(--muted)]">
               {copy.leaderboardHint}
             </span>
           </div>
 
           {totalRankedClicks === 0 && (
-            <p className="mb-3.5 rounded-lg border border-dashed border-[#2c384f] bg-[#0e131d] px-3 py-2 font-mono text-xs text-[#8d9bb3]">
+            <p className="mb-3.5 rounded-lg border border-dashed border-[var(--hairline-strong)] bg-[var(--surface-tint)] px-3 py-2 font-mono text-xs text-[var(--muted)]">
               {copy.noLeaderYet}
             </p>
           )}
@@ -278,8 +278,8 @@ export function TelemetryConsole({
                       <span
                         className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded font-mono text-[11px] font-bold tabular-nums ${
                           isLeader
-                            ? "bg-[#f2b352]/20 text-[#f2b352] ring-1 ring-[#f2b352]/50"
-                            : "bg-[#1a2233] text-[#8d9bb3]"
+                            ? "bg-[var(--accent-soft)] text-[var(--accent-strong)] ring-1 ring-[var(--accent-border)]"
+                            : "bg-[var(--surface-tint)] text-[var(--muted)]"
                         }`}
                       >
                         {idx + 1}
@@ -288,20 +288,20 @@ export function TelemetryConsole({
                         aria-hidden="true"
                         className={`h-1.5 w-1.5 shrink-0 rounded-full ${RANK_DOT_COLORS[item.accent]}`}
                       />
-                      <span className="truncate font-semibold text-[#eef2f7]">
+                      <span className="truncate font-semibold text-[var(--ink)]">
                         {item.name}
                       </span>
                     </div>
                     <div className="flex shrink-0 items-center gap-3 font-mono text-xs tabular-nums">
-                      <span className="text-[11px] text-[#8d9bb3]">
+                      <span className="text-[11px] text-[var(--muted)]">
                         {copy.shareLabel} {Math.round(sharePct)}%
                       </span>
-                      <span className="min-w-[4.5rem] text-right font-semibold text-[#ffd07a]">
+                      <span className="min-w-[4.5rem] text-right font-semibold text-[var(--accent-strong)]">
                         {formatClicks(item.clicks)}
                       </span>
                     </div>
                   </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#0b0e14] ring-1 ring-[#232d40]">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-tint)] ring-1 ring-[var(--hairline)]">
                     {item.clicks > 0 ? (
                       <div
                         className={`h-full rounded-full bg-gradient-to-r transition-all duration-500 ${BAR_COLORS[item.accent]}`}
@@ -320,13 +320,13 @@ export function TelemetryConsole({
         {/* Right column: 12h Trend + Recent Clicks (5 cols) */}
         <div className="flex flex-col gap-5 lg:col-span-5">
           {/* 12h Hourly Trend */}
-          <div className="rounded-xl border border-[#232d40] bg-[#131926] p-5 shadow-[inset_0_1px_0_rgba(56,217,245,0.06)]">
+          <div className="rounded-xl border border-[var(--hairline)] bg-[var(--canvas)] p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#38d9f5]">
+              <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-secondary)]">
                 {copy.trendTitle}
               </h3>
               {maxTrend > 0 && (
-                <span className="font-mono text-[11px] text-[#8d9bb3] tabular-nums">
+                <span className="font-mono text-[11px] text-[var(--muted)] tabular-nums">
                   max {maxTrend.toLocaleString(displayLocale)}
                 </span>
               )}
@@ -334,7 +334,7 @@ export function TelemetryConsole({
 
             <div className="relative pt-5">
               {maxTrend === 0 && (
-                <p className="pointer-events-none absolute inset-x-0 top-1/2 z-10 -translate-y-1/2 text-center font-mono text-xs text-[#8d9bb3]">
+                <p className="pointer-events-none absolute inset-x-0 top-1/2 z-10 -translate-y-1/2 text-center font-mono text-xs text-[var(--muted)]">
                   {copy.trendEmpty}
                 </p>
               )}
@@ -356,23 +356,23 @@ export function TelemetryConsole({
                         type="button"
                         aria-label={label}
                         title={label}
-                        className="flex flex-1 flex-col items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38d9f5]"
+                        className="flex flex-1 flex-col items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       >
                         <span
                           aria-hidden="true"
-                          className="pointer-events-none absolute -top-5 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded bg-[#0b0e14] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#eef2f7] opacity-0 ring-1 ring-[#38d9f5]/40 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 tabular-nums"
+                          className="pointer-events-none absolute -top-5 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded bg-[var(--ink)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--surface)] opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 tabular-nums"
                         >
                           {bucket.hour} · {bucket.clicks.toLocaleString(displayLocale)}
                         </span>
                         <div
                           aria-hidden="true"
-                          className="flex w-full flex-1 items-end rounded-t border-b border-[#2c384f] bg-[#0b0e14]/85 px-[1px]"
+                          className="flex w-full flex-1 items-end rounded-t border-b border-[var(--hairline-strong)] bg-[var(--surface-tint)] px-[1px]"
                         >
                           <div
                             className={`w-full rounded-t transition-[height,opacity] duration-300 ${
                               bucket.clicks > 0
-                                ? "bg-gradient-to-t from-[#38d9f5]/80 via-[#f2b352] to-[#ffd07a] group-hover:brightness-110 group-focus-within:brightness-110"
-                                : "bg-[#232d40]"
+                                ? "bg-gradient-to-t from-[var(--accent-secondary)] via-[var(--accent)] to-[#d07a45] group-hover:brightness-110 group-focus-within:brightness-110"
+                                : "bg-[var(--hairline)]"
                             }`}
                             style={{
                               height:
@@ -382,7 +382,7 @@ export function TelemetryConsole({
                         </div>
                         <span
                           aria-hidden="true"
-                          className={`pt-1.5 text-center font-mono text-[10px] leading-none text-[#8d9bb3] tabular-nums ${
+                          className={`pt-1.5 text-center font-mono text-[10px] leading-none text-[var(--muted)] tabular-nums ${
                             showNarrowTick ? "block" : "hidden sm:block"
                           }`}
                         >
@@ -397,21 +397,21 @@ export function TelemetryConsole({
           </div>
 
           {/* Recent Clicks Feed */}
-          <div className="flex flex-1 flex-col rounded-xl border border-[#232d40] bg-[#111621] p-5 shadow-[inset_0_1px_0_rgba(56,217,245,0.05)]">
-            <div className="mb-3 flex items-center justify-between border-b border-[#232d40] pb-2.5">
-              <h3 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#f2b352]">
+          <div className="flex flex-1 flex-col rounded-xl border border-[var(--hairline)] bg-[var(--canvas)] p-5">
+            <div className="mb-3 flex items-center justify-between border-b border-[var(--hairline)] pb-2.5">
+              <h3 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
                 <Terminal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{copy.feedTitle}</span>
               </h3>
               {telemetry.recentPulses.length > 0 && (
-                <span className="font-mono text-[11px] text-[#8d9bb3] tabular-nums">
+                <span className="font-mono text-[11px] text-[var(--muted)] tabular-nums">
                   {telemetry.recentPulses.length}
                 </span>
               )}
             </div>
 
             {telemetry.recentPulses.length === 0 ? (
-              <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-[#2c384f] bg-[#0b0e14] p-4 text-center font-mono text-xs leading-relaxed text-[#8d9bb3]">
+              <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-[var(--hairline-strong)] bg-[var(--surface-tint)] p-4 text-center font-mono text-xs leading-relaxed text-[var(--muted)]">
                 {copy.feedEmpty}
               </div>
             ) : (
@@ -423,21 +423,21 @@ export function TelemetryConsole({
                   return (
                     <li
                       key={`${pulse.linkId}-${pulse.createdAt}-${idx}`}
-                      className="flex items-center justify-between gap-2.5 rounded-lg border border-[#232d40] bg-[#161d2b] px-3 py-2"
+                      className="flex items-center justify-between gap-2.5 rounded-lg border border-[var(--hairline)] bg-[var(--surface)] px-3 py-2"
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <span
                           aria-hidden="true"
                           className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                            meta ? RANK_DOT_COLORS[meta.accent] : "bg-[#f2b352]"
+                            meta ? RANK_DOT_COLORS[meta.accent] : "bg-[var(--accent)]"
                           }`}
                         />
-                        <span className="truncate font-semibold text-[#eef2f7]">
+                        <span className="truncate font-semibold text-[var(--ink)]">
                           {label}
                         </span>
                       </div>
-                      <div className="flex shrink-0 items-center gap-2 text-[11px] text-[#8d9bb3] tabular-nums">
-                        <span className="rounded border border-[#2c384f] bg-[#0b0e14] px-1.5 py-0.5 text-[10px] font-medium text-[#38d9f5]">
+                      <div className="flex shrink-0 items-center gap-2 text-[11px] text-[var(--muted)] tabular-nums">
+                        <span className="rounded border border-[var(--accent-secondary-border)] bg-[var(--accent-secondary-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent-secondary)]">
                           {pulse.country}
                         </span>
                         {Number.isFinite(createdAt.getTime()) && (

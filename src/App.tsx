@@ -2,7 +2,6 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { ArrowUpRight, Github, Globe } from "lucide-react";
 import { AboutColophon } from "./components/AboutColophon";
 import type { CompanionMood } from "./components/CyberCompanion";
-import { ForceTransmission } from "./components/ForceTransmission";
 import { HeroSection } from "./components/HeroSection";
 import { OpenSourceIndex } from "./components/OpenSourceIndex";
 import { PreviewLightbox } from "./components/PreviewLightbox";
@@ -94,7 +93,7 @@ export function App() {
     }
   }, [zh, locale, route, copy.meta.homeTitle, copy.meta.statsTitle]);
 
-  // Listen to browser navigation & legacy #telemetry hash
+  // Listen to browser navigation, legacy #telemetry and #products hashes
   useEffect(() => {
     function syncRouteFromLocation() {
       if (isStatsPathname(window.location.pathname)) {
@@ -105,6 +104,9 @@ export function App() {
         window.history.replaceState(null, "", "/stats");
         setRoute("stats");
         return;
+      }
+      if (window.location.hash === "#products") {
+        requestAnimationFrame(() => scrollToElementById("projects"));
       }
       setRoute("home");
     }
@@ -131,7 +133,7 @@ export function App() {
     };
   }, []);
 
-  // Deep-link handling for ?project=<id> and #lab
+  // Deep-link handling for ?project=<id>, legacy #products, #projects, and #lab
   useEffect(() => {
     if (route !== "home") return;
     const requested = new URLSearchParams(window.location.search).get("project");
@@ -150,6 +152,11 @@ export function App() {
         }, 3200);
         return;
       }
+    }
+
+    if (window.location.hash === "#products" || window.location.hash === "#projects") {
+      requestAnimationFrame(() => scrollToElementById("projects"));
+      return;
     }
 
     if (window.location.hash === "#lab") {
@@ -197,15 +204,6 @@ export function App() {
     setExpandedLabIds((prev) => ({ ...prev, [id]: !prev[id] }));
   }, []);
 
-  const handleInspectProduct = useCallback((projectId: string) => {
-    setHighlightedId(projectId);
-    scrollToElementById(`project-${projectId}`);
-    window.clearTimeout(highlightTimerRef.current);
-    highlightTimerRef.current = window.setTimeout(() => {
-      setHighlightedId((curr) => (curr === projectId ? null : curr));
-    }, 2400);
-  }, []);
-
   if (route === "stats") {
     return (
       <Suspense
@@ -245,16 +243,16 @@ export function App() {
                 scrollToTop();
               }}
             >
-              <img src="/favicon.svg" width="28" height="28" alt="" />
+              <img src="/favicon.svg" width="26" height="26" alt="" />
               <span className="brand-wordmark">Jeremy Xie</span>
             </a>
             <span className="brand-location">{copy.nav.location}</span>
           </div>
 
           <nav className="header-nav" aria-label={copy.nav.mainNavAria}>
-            <a href="#products">{copy.nav.selected}</a>
-            <a href="#lab">{copy.nav.lab}</a>
             <a href="#about">{copy.nav.about}</a>
+            <a href="#projects">{copy.nav.projects}</a>
+            <a href="#lab">{copy.nav.lab}</a>
           </nav>
 
           <div className="header-utilities">
@@ -284,10 +282,18 @@ export function App() {
       </header>
 
       <main id="content" tabIndex={-1}>
-        <HeroSection
+        <HeroSection locale={locale} onTrackClick={handleTrackClick} />
+
+        <AboutColophon
           locale={locale}
+          mood={mood}
+          quoteOverride={
+            reactionIndex === null
+              ? null
+              : copy.companion.clickReactions[reactionIndex]
+          }
+          onPoke={handleUnitPoke}
           onTrackClick={handleTrackClick}
-          onInspectProduct={handleInspectProduct}
         />
 
         <SelectedProducts
@@ -304,20 +310,6 @@ export function App() {
           onToggleExpand={handleToggleLabRow}
           onTrackClick={handleTrackClick}
         />
-
-        <AboutColophon
-          locale={locale}
-          mood={mood}
-          quoteOverride={
-            reactionIndex === null
-              ? null
-              : copy.companion.clickReactions[reactionIndex]
-          }
-          onPoke={handleUnitPoke}
-          onTrackClick={handleTrackClick}
-        />
-
-        <ForceTransmission locale={locale} />
       </main>
 
       <footer className="site-footer">
@@ -325,9 +317,15 @@ export function App() {
           <div className="footer-identity">
             <strong>{copy.footer.identity}</strong>
             <span className="footer-sep" aria-hidden="true">
-              //
+              ·
             </span>
             <span>{copy.footer.location}</span>
+            <span className="footer-sep footer-motto-sep" aria-hidden="true">
+              —
+            </span>
+            <span className="footer-motto" lang="en">
+              {copy.footer.motto}
+            </span>
           </div>
 
           <div className="footer-links">

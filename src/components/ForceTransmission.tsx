@@ -1,56 +1,45 @@
 import type { Locale } from "../data/projects";
+import { getCopy } from "../i18n/translations";
 
 interface ForceTransmissionProps {
   locale: Locale;
 }
 
 export function ForceTransmission({ locale }: ForceTransmissionProps) {
-  const zh = locale === "zh";
+  const copy = getCopy(locale).hero;
 
   return (
-    <section
-      className="force-banner-section"
-      aria-label="May The Force Be With You"
+    <figure
+      className="force-motto-plate"
+      aria-label={copy.forcePhrase}
     >
-      <div className="site-wrap">
-        <div className="force-banner">
-          <span className="holo-corner holo-tl" aria-hidden="true" />
-          <span className="holo-corner holo-tr" aria-hidden="true" />
-          <span className="holo-corner holo-bl" aria-hidden="true" />
-          <span className="holo-corner holo-br" aria-hidden="true" />
-
-          <div className="force-banner-kicker">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle cx="10" cy="12" r="4.5" fill="#f2b352" />
-              <circle cx="17.5" cy="8.5" r="2.2" fill="#38d9f5" />
-              <path
-                d="M3 18.5h18"
-                stroke="#38d9f5"
-                strokeOpacity="0.65"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-              />
-            </svg>
-            <span>HOLONET TRANSMISSION // SUZHOU OUTER RIM</span>
-          </div>
-
-          <p className="force-banner-phrase" lang="en">
-            May The Force Be With You
-          </p>
-
-          <p className="force-banner-sub">
-            {zh
-              ? "愿原力与你同在 · 致每一位热爱创造、拆解与建造的星际极客"
-              : "Always building in the Outer Rim — keep shipping, stay curious."}
-          </p>
-        </div>
+      <div className="force-motto-meta">
+        <svg
+          className="force-motto-glyph"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="9.5" cy="11.5" r="4.5" fill="var(--accent)" />
+          <circle cx="17" cy="8.2" r="2.2" fill="var(--accent-secondary)" />
+          <path
+            d="M2.5 18.25h19"
+            stroke="var(--ink-soft)"
+            strokeOpacity="0.45"
+            strokeWidth="1.35"
+            strokeLinecap="round"
+          />
+        </svg>
+        <span className="force-motto-label">{copy.forceLabel}</span>
       </div>
-    </section>
+
+      <blockquote className="force-motto-phrase" lang="en">
+        {copy.forcePhrase}
+      </blockquote>
+
+      <figcaption className="force-motto-sub">{copy.forceSub}</figcaption>
+    </figure>
   );
 }

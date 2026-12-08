@@ -64,7 +64,7 @@ export function OpenSourceIndex({
   return (
     <section
       id="lab"
-      className="editorial-section editorial-section-tint"
+      className="editorial-section"
       aria-labelledby="lab-heading"
     >
       <div className="site-wrap">
@@ -72,7 +72,7 @@ export function OpenSourceIndex({
           <div className="section-kicker-row">
             <span className="mono-index">{copy.indexCode}</span>
             <span className="section-rule" aria-hidden="true" />
-            <span className="mono-count">FILE 04—09</span>
+            <span className="mono-count">{copy.countLabel}</span>
           </div>
           <div className="section-title-grid">
             <h2 id="lab-heading">{copy.title}</h2>
@@ -199,7 +199,7 @@ export function OpenSourceIndex({
                                 {project.highlights[locale].map((point) => (
                                   <li key={point}>
                                     <span className="editorial-dash" aria-hidden="true">
-                                      ▸
+                                      —
                                     </span>
                                     <span>{point}</span>
                                   </li>
