@@ -1,9 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
-import { FLAGSHIP_PROJECTS, SOCIAL_LINKS, type Locale } from "../data/projects";
-import { getCopy } from "../i18n/translations";
+import { FLAGSHIP_PROJECTS, SOCIAL_LINKS } from "../data/projects";
 
 interface TerminalShellProps {
-  locale: Locale;
   onTrackClick: (linkId: string) => void;
 }
 
@@ -13,10 +11,9 @@ interface LogItem {
   text: string;
 }
 
-const PRESETS = ["help", "whoami", "projects", "force", "github", "clear"] as const;
+const PRESETS = ["help", "whoami", "projects", "force", "clear"] as const;
 
-export function TerminalShell({ locale, onTrackClick }: TerminalShellProps) {
-  const copy = getCopy(locale).shell;
+export function TerminalShell({ onTrackClick }: TerminalShellProps) {
   const [input, setInput] = useState("");
   const [logs, setLogs] = useState<LogItem[]>([]);
   const nextId = useRef(1);
@@ -48,38 +45,50 @@ export function TerminalShell({ locale, onTrackClick }: TerminalShellProps) {
     }
 
     const output: Array<{ kind: LogItem["kind"]; text: string }> = [
-      { kind: "cmd", text: `jeremy@nantong:~$ ${trimmed}` },
+      { kind: "cmd", text: `$ ${trimmed}` },
     ];
 
     if (cmd === "help") {
-      output.push({ kind: "sys", text: copy.helpText });
+      output.push({
+        kind: "sys",
+        text: "Commands:\n  whoami          Show profile\n  projects        List live apps\n  open <name>     Launch loomind | sticker | games | github\n  force           Star Wars transmission\n  clear           Clear output",
+      });
     } else if (cmd === "whoami") {
-      output.push({ kind: "sys", text: copy.whoamiText });
+      output.push({
+        kind: "sys",
+        text: "Jeremy Xie · Nantong, China\nAI Agent Engineer (former Backend Developer: Java, Python, TypeScript, C#)\nhttps://github.com/Xiejiayun",
+      });
     } else if (cmd === "projects" || cmd === "ls") {
-      output.push({ kind: "sys", text: copy.projectsText });
+      output.push({
+        kind: "sys",
+        text: "01  Loomind          https://loomind.jeremyxie.com\n02  StickerJam       https://sticker.jeremyxie.com\n03  3D Game Center   https://game.jeremyxie.com",
+      });
     } else if (cmd === "force") {
-      output.push({ kind: "force", text: copy.forceText });
+      output.push({
+        kind: "force",
+        text: '"Do. Or do not. There is no try." — Master Yoda',
+      });
     } else if (cmd === "github") {
       const gh = SOCIAL_LINKS[0];
       onTrackClick(gh.id);
       window.open(gh.url, "_blank", "noopener,noreferrer");
-      output.push({ kind: "sys", text: `${copy.openingPrefix}${gh.url}` });
+      output.push({ kind: "sys", text: `Opening ${gh.url}` });
     } else if (cmd === "open") {
       const targetProject = FLAGSHIP_PROJECTS.find((p) => p.id === arg);
-      if (targetProject?.liveUrl) {
+      if (targetProject) {
         onTrackClick(targetProject.id);
         window.open(targetProject.liveUrl, "_blank", "noopener,noreferrer");
-        output.push({ kind: "sys", text: `${copy.openingPrefix}${targetProject.liveUrl}` });
+        output.push({ kind: "sys", text: `Opening ${targetProject.liveUrl}` });
       } else if (arg === "github") {
         const gh = SOCIAL_LINKS[0];
         onTrackClick(gh.id);
         window.open(gh.url, "_blank", "noopener,noreferrer");
-        output.push({ kind: "sys", text: `${copy.openingPrefix}${gh.url}` });
+        output.push({ kind: "sys", text: `Opening ${gh.url}` });
       } else {
-        output.push({ kind: "sys", text: copy.openUsage });
+        output.push({ kind: "sys", text: "Usage: open <loomind | sticker | games | github>" });
       }
     } else {
-      output.push({ kind: "sys", text: `${copy.notFound}: ${cmd}${copy.tryHelp}` });
+      output.push({ kind: "sys", text: `command not found: ${cmd}. Type 'help'.` });
     }
 
     pushLogs(output);
@@ -94,7 +103,7 @@ export function TerminalShell({ locale, onTrackClick }: TerminalShellProps) {
   return (
     <section className="crt-panel crt-shell" aria-label="Interactive terminal">
       <div className="crt-shell-head">
-        <span>{copy.header}</span>
+        <span>SHELL</span>
         <div className="crt-quick-cmds">
           {PRESETS.map((preset) => (
             <button
@@ -109,18 +118,19 @@ export function TerminalShell({ locale, onTrackClick }: TerminalShellProps) {
         </div>
       </div>
 
-      <div className="crt-shell-log" ref={logBoxRef} role="log" aria-live="polite">
-        <div className="crt-log-line is-sys">{copy.welcome}</div>
-        {logs.map((entry) => (
-          <div key={entry.id} className={`crt-log-line is-${entry.kind}`}>
-            {entry.text}
-          </div>
-        ))}
-      </div>
+      {logs.length > 0 && (
+        <div className="crt-shell-log" ref={logBoxRef} role="log" aria-live="polite">
+          {logs.map((entry) => (
+            <div key={entry.id} className={`crt-log-line is-${entry.kind}`}>
+              {entry.text}
+            </div>
+          ))}
+        </div>
+      )}
 
       <form className="crt-shell-form" onSubmit={handleSubmit}>
         <label htmlFor="terminal-command-input" className="crt-prompt">
-          jeremy@nantong:~$
+          $
         </label>
         <input
           id="terminal-command-input"
@@ -128,7 +138,7 @@ export function TerminalShell({ locale, onTrackClick }: TerminalShellProps) {
           className="crt-shell-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={copy.placeholder}
+          placeholder="type 'help' or 'open loomind'..."
           autoComplete="off"
           spellCheck={false}
         />

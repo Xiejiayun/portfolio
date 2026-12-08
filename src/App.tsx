@@ -8,24 +8,13 @@ import { WhoamiSection } from "./components/WhoamiSection";
 import {
   FLAGSHIP_PROJECTS,
   SOCIAL_LINKS,
-  type Locale,
   type ProjectItem,
 } from "./data/projects";
-import { getCopy } from "./i18n/translations";
 import { trackClick, trackVisit } from "./lib/telemetryClient";
 
 const StatsPage = lazy(() => import("./components/StatsPage"));
 
-const LOCALE_KEY = "jeremyxie_portfolio_locale";
 type RouteView = "home" | "stats";
-
-function initialLocale(): Locale {
-  try {
-    return localStorage.getItem(LOCALE_KEY) === "en" ? "en" : "zh";
-  } catch {
-    return "zh";
-  }
-}
 
 function isStatsPathname(pathname: string): boolean {
   return pathname === "/stats" || pathname === "/stats/";
@@ -55,7 +44,6 @@ function scrollToElementById(elementId: string) {
 }
 
 export function App() {
-  const [locale, setLocale] = useState<Locale>(initialLocale);
   const [route, setRoute] = useState<RouteView>(resolveInitialRoute);
   const [highlightedId, setHighlightedId] = useState<string | null>(() => {
     const requested = new URLSearchParams(window.location.search).get("project");
@@ -64,18 +52,13 @@ export function App() {
   const [lightboxProject, setLightboxProject] = useState<ProjectItem | null>(null);
   const highlightTimerRef = useRef<number | undefined>(undefined);
 
-  const copy = getCopy(locale);
-  const zh = locale === "zh";
-
   useEffect(() => {
-    document.documentElement.lang = zh ? "zh-CN" : "en";
-    document.title = route === "stats" ? copy.meta.statsTitle : copy.meta.homeTitle;
-    try {
-      localStorage.setItem(LOCALE_KEY, locale);
-    } catch {
-      // Ignore storage access errors in private browsing modes.
-    }
-  }, [zh, locale, route, copy.meta.homeTitle, copy.meta.statsTitle]);
+    document.documentElement.lang = "en";
+    document.title =
+      route === "stats"
+        ? "Telemetry · Jeremy Xie"
+        : "May the Force be with You · Jeremy Xie";
+  }, [route]);
 
   useEffect(() => {
     function syncRouteFromLocation() {
@@ -135,10 +118,6 @@ export function App() {
     void trackClick(linkId);
   }, []);
 
-  const handleToggleLocale = useCallback(() => {
-    setLocale((prev) => (prev === "zh" ? "en" : "zh"));
-  }, []);
-
   const handleNavigateHome = useCallback(() => {
     window.history.pushState(null, "", "/");
     setRoute("home");
@@ -150,15 +129,11 @@ export function App() {
       <Suspense
         fallback={
           <div className="stats-loading-screen" role="status" aria-live="polite">
-            {copy.telemetry.loading}
+            Loading telemetry...
           </div>
         }
       >
-        <StatsPage
-          locale={locale}
-          onToggleLocale={handleToggleLocale}
-          onNavigateHome={handleNavigateHome}
-        />
+        <StatsPage onNavigateHome={handleNavigateHome} />
       </Suspense>
     );
   }
@@ -169,7 +144,7 @@ export function App() {
   return (
     <div id="top" className="crt-screen">
       <a className="skip-link" href="#content">
-        {copy.nav.skip}
+        Skip to content
       </a>
 
       <header className="crt-topbar">
@@ -183,54 +158,39 @@ export function App() {
               scrollToTop();
             }}
           >
-            {copy.nav.ttyLabel}
+            TTY01
           </a>
         </div>
 
-        <nav className="crt-topbar-nav" aria-label={copy.nav.mainNavAria}>
-          <a href="#about">{copy.nav.about}</a>
-          <a href="#projects">{copy.nav.projects}</a>
+        <nav className="crt-topbar-nav" aria-label="Main navigation">
+          <a href="#about">whoami</a>
+          <a href="#projects">projects</a>
           <a
             href={githubLink.url}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => handleTrackClick(githubLink.id)}
           >
-            <span>{copy.nav.github}</span>
+            <span>GitHub</span>
             <ArrowUpRight size={12} aria-hidden="true" />
           </a>
-          <button
-            type="button"
-            className="crt-lang-btn"
-            onClick={handleToggleLocale}
-            aria-label={copy.nav.switchLocaleAria}
-          >
-            <span lang={zh ? "en" : "zh-CN"}>[ {copy.nav.switchLocaleLabel} ]</span>
-          </button>
         </nav>
       </header>
 
       <main id="content" className="crt-main" tabIndex={-1}>
-        <TerminalHero locale={locale} />
-
-        <WhoamiSection locale={locale} onTrackClick={handleTrackClick} />
-
+        <TerminalHero />
+        <WhoamiSection onTrackClick={handleTrackClick} />
         <ProjectsSection
-          locale={locale}
           highlightedId={highlightedId}
           onTrackClick={handleTrackClick}
           onZoomPreview={setLightboxProject}
         />
-
-        <TerminalShell locale={locale} onTrackClick={handleTrackClick} />
+        <TerminalShell onTrackClick={handleTrackClick} />
       </main>
 
       <footer className="crt-footer">
-        <div className="crt-footer-motto" lang="en">
-          ★ {copy.footer.motto} ★
-        </div>
         <div className="crt-footer-meta">
-          <span>{copy.footer.identity}</span>
+          <span>EOF // jeremyxie.com</span>
           <span aria-hidden="true">·</span>
           <a
             href={githubLink.url}
@@ -238,7 +198,7 @@ export function App() {
             rel="noopener noreferrer"
             onClick={() => handleTrackClick(githubLink.id)}
           >
-            [ {copy.footer.github} ]
+            [ GitHub ]
           </a>
           <span aria-hidden="true">·</span>
           <a
@@ -247,14 +207,13 @@ export function App() {
             rel="noopener noreferrer"
             onClick={() => handleTrackClick(siteRepoLink.id)}
           >
-            [ {copy.footer.source} ]
+            [ Source ]
           </a>
         </div>
       </footer>
 
       <PreviewLightbox
         project={lightboxProject}
-        locale={locale}
         onClose={() => setLightboxProject(null)}
         onTrackClick={handleTrackClick}
       />

@@ -13,7 +13,7 @@
   --crt-glow: 0 0 14px rgba(66, 255, 123, 0.24);
   --crt-amber-glow: 0 0 14px rgba(255, 190, 66, 0.4);
   --font-mono: "Cascadia Code", "JetBrains Mono", "Fira Code", ui-monospace,
-    SFMono-Regular, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+    SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 * {
@@ -98,6 +98,18 @@ button {
 
 .skip-link:focus {
   left: 12px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Layout Shell */
@@ -186,19 +198,6 @@ button {
   text-decoration: none;
 }
 
-.crt-lang-btn {
-  padding: 3px 9px;
-  border: 1px solid var(--crt-border);
-  color: var(--crt-green);
-  font-size: 12px;
-  transition: background 0.15s, color 0.15s;
-}
-
-.crt-lang-btn:hover {
-  background: var(--crt-green);
-  color: var(--crt-bg);
-}
-
 /* Shared Panel */
 .crt-panel {
   border: 1px solid var(--crt-border-strong);
@@ -218,8 +217,8 @@ button {
   margin-bottom: 22px;
   border-bottom: 1px dashed var(--crt-border);
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 8px;
 }
 
 .crt-ok {
@@ -240,21 +239,12 @@ button {
 
 .crt-force-ascii {
   margin: 0;
-  font-size: clamp(6.6px, 0.96vw, 11.4px);
-  line-height: 1.18;
+  font-size: clamp(6.6px, 0.98vw, 11.8px);
+  line-height: 1.2;
   color: var(--crt-amber);
   text-shadow: var(--crt-amber-glow);
   white-space: pre;
   overflow-x: auto;
-}
-
-.crt-force-heading {
-  margin: 16px 0 0;
-  font-size: clamp(18px, 2.6vw, 28px);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--crt-amber);
-  text-shadow: var(--crt-amber-glow);
 }
 
 .crt-xwing {
@@ -265,28 +255,6 @@ button {
   line-height: 1.24;
   color: var(--crt-green-muted);
   white-space: pre;
-}
-
-.crt-hero-foot {
-  margin-top: 22px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 190, 66, 0.3);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 12px;
-}
-
-.crt-force-sub {
-  color: var(--crt-green-muted);
-  letter-spacing: 0.08em;
-}
-
-.crt-author-quiet {
-  color: var(--crt-green-dim);
-  font-size: 12px;
 }
 
 /* Whoami Section */
@@ -312,12 +280,6 @@ button {
   color: var(--crt-green);
   font-weight: 700;
   white-space: nowrap;
-}
-
-.crt-meta-tag {
-  font-size: 11px;
-  color: var(--crt-green-dim);
-  letter-spacing: 0.08em;
 }
 
 .crt-spec-grid {
@@ -382,15 +344,6 @@ button {
   word-break: break-all;
 }
 
-.crt-bio-note {
-  margin: 18px 0 0;
-  padding: 12px 14px;
-  border-left: 2px solid var(--crt-green);
-  background: rgba(66, 255, 123, 0.04);
-  color: #c8f5d6;
-  font-size: 13.5px;
-}
-
 /* Projects Showcase */
 .crt-section-head {
   display: flex;
@@ -401,11 +354,6 @@ button {
   padding-bottom: 10px;
   margin-bottom: 16px;
   border-bottom: 1px solid var(--crt-border-strong);
-}
-
-.crt-section-hint {
-  font-size: 12px;
-  color: var(--crt-green-muted);
 }
 
 .crt-projects-grid {
@@ -502,32 +450,10 @@ button {
   color: var(--crt-green-bright);
 }
 
-.crt-card-sub {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--crt-cyan);
-}
-
 .crt-card-desc {
   margin: 0;
   font-size: 12.5px;
   color: var(--crt-green-muted);
-}
-
-.crt-highlights {
-  list-style: none;
-  margin: 0;
-  padding: 8px 0 0;
-  border-top: 1px dashed var(--crt-border);
-  display: grid;
-  gap: 4px;
-  font-size: 12px;
-  color: #bceec9;
-}
-
-.crt-highlights li::before {
-  content: "> ";
-  color: var(--crt-amber);
 }
 
 .crt-card-tags {
@@ -670,14 +596,6 @@ button {
   gap: 8px;
 }
 
-.crt-footer-motto {
-  color: var(--crt-amber);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-shadow: var(--crt-amber-glow);
-}
-
 .crt-footer-meta {
   display: flex;
   justify-content: center;
@@ -726,12 +644,6 @@ button {
   color: var(--crt-green-bright);
 }
 
-.crt-lightbox-sub {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--crt-cyan);
-}
-
 .crt-lightbox-actions {
   display: flex;
   gap: 8px;
@@ -746,12 +658,6 @@ button {
   height: auto;
   display: block;
   border: 1px solid var(--crt-border);
-}
-
-.crt-lightbox-figure figcaption {
-  margin-top: 10px;
-  font-size: 12px;
-  color: var(--crt-green-muted);
 }
 
 /* Stats Page & Telemetry Console */
@@ -785,8 +691,7 @@ button {
   gap: 12px;
 }
 
-.stats-back-btn,
-.stats-lang-btn {
+.stats-back-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -796,17 +701,10 @@ button {
   border: 1px solid var(--crt-border);
 }
 
-.stats-back-btn:hover,
-.stats-lang-btn:hover {
+.stats-back-btn:hover {
   background: var(--crt-green);
   color: var(--crt-bg);
   text-decoration: none;
-}
-
-.stats-topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 .stats-brand-pill {
@@ -828,12 +726,6 @@ button {
   margin: 6px 0;
   font-size: 22px;
   color: var(--crt-green-bright);
-}
-
-.stats-page-header p {
-  margin: 0;
-  color: var(--crt-green-muted);
-  font-size: 13px;
 }
 
 .crt-telemetry-toolbar {

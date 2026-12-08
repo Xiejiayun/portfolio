@@ -12,43 +12,33 @@ import {
   ALL_TRACKABLE_LINKS,
   FLAGSHIP_PROJECTS,
   TRACKABLE_LINK_MAP,
-  type Locale,
 } from "../data/projects";
-import { getCopy } from "../i18n/translations";
 import type { ClientTelemetrySnapshot } from "../lib/telemetryClient";
 
 interface TelemetryConsoleProps {
-  locale: Locale;
   telemetry: ClientTelemetrySnapshot;
   isRefreshing: boolean;
   onRefresh: () => void;
 }
 
 export function TelemetryConsole({
-  locale,
   telemetry,
   isRefreshing,
   onRefresh,
 }: TelemetryConsoleProps) {
-  const copy = getCopy(locale).telemetry;
-  const zh = locale === "zh";
-
-  const displayLocale = zh ? "zh-CN" : "en-US";
-  const pulseTime = new Intl.DateTimeFormat(displayLocale, {
+  const pulseTime = new Intl.DateTimeFormat("en-US", {
     timeStyle: "medium",
     hourCycle: "h23",
   });
-  const formatClicks = (count: number) => {
-    const unit = locale === "en" && count === 1 ? "click" : copy.clicksSuffix;
-    return `${count.toLocaleString(displayLocale)} ${unit}`;
-  };
+  const formatClicks = (count: number) =>
+    `${count.toLocaleString("en-US")} ${count === 1 ? "click" : "clicks"}`;
 
   const rankedItems = FLAGSHIP_PROJECTS.map((p) => {
     const primaryClicks = telemetry.links[p.id]?.clicks ?? 0;
     const repoClicks = telemetry.links[`${p.id}-repo`]?.clicks ?? 0;
     return {
       id: p.id,
-      name: p.name[locale],
+      name: p.name,
       clicks: primaryClicks + repoClicks,
     };
   }).sort((a, b) => b.clicks - a.clicks);
@@ -69,13 +59,13 @@ export function TelemetryConsole({
 
   const storageModeLabel =
     telemetry.source === "d1"
-      ? copy.modeD1
+      ? "D1 database"
       : telemetry.source === "memory"
-      ? copy.modeMemory
-      : copy.modeLocal;
+      ? "Worker memory"
+      : "Local browser";
 
   return (
-    <section id="telemetry" aria-label={copy.title} className="crt-telemetry">
+    <section id="telemetry" aria-label="Telemetry" className="crt-telemetry">
       <div className="crt-telemetry-toolbar">
         <div className="crt-telemetry-badges">
           <span className="crt-chip">
@@ -102,44 +92,44 @@ export function TelemetryConsole({
             className={isRefreshing ? "crt-spin" : ""}
             aria-hidden="true"
           />
-          <span>{copy.refreshBtn}</span>
+          <span>Refresh</span>
         </button>
       </div>
 
       <div className="crt-kpi-grid">
         <div className="crt-kpi-card">
           <div className="crt-kpi-label">
-            <span>{copy.cardTotalClicks}</span>
+            <span>Total clicks</span>
             <Zap size={14} aria-hidden="true" />
           </div>
           <div className="crt-kpi-num">
-            {telemetry.totalClicks.toLocaleString(displayLocale)}
+            {telemetry.totalClicks.toLocaleString("en-US")}
           </div>
           <div className="crt-kpi-sub">
-            {ALL_TRACKABLE_LINKS.length} {copy.trackedLinks}
+            {ALL_TRACKABLE_LINKS.length} tracked links
           </div>
         </div>
 
         <div className="crt-kpi-card">
           <div className="crt-kpi-label">
-            <span>{copy.cardTodayClicks}</span>
+            <span>Clicks today (UTC)</span>
             <Flame size={14} aria-hidden="true" />
           </div>
           <div className="crt-kpi-num">
-            {telemetry.todayClicks.toLocaleString(displayLocale)}
+            {telemetry.todayClicks.toLocaleString("en-US")}
           </div>
           <div className="crt-kpi-sub">
-            {copy.cardPageViews}: {telemetry.pageViews.toLocaleString(displayLocale)}
+            Page views: {telemetry.pageViews.toLocaleString("en-US")}
           </div>
         </div>
 
         <div className="crt-kpi-card">
           <div className="crt-kpi-label">
-            <span>{copy.cardTopProduct}</span>
+            <span>Top project</span>
             <Trophy size={14} aria-hidden="true" />
           </div>
           <div className="crt-kpi-num crt-kpi-text">
-            {topItem ? topItem.name : copy.noLeaderYet}
+            {topItem ? topItem.name : "No clicks yet"}
           </div>
           {topItem && (
             <div className="crt-kpi-sub">{formatClicks(topItem.clicks)}</div>
@@ -152,9 +142,9 @@ export function TelemetryConsole({
           <div className="crt-telemetry-box-head">
             <h3>
               <BarChart3 size={14} aria-hidden="true" />
-              <span>{copy.leaderboardTitle}</span>
+              <span>Clicks by project</span>
             </h3>
-            <small>{copy.leaderboardHint}</small>
+            <small>Live + source combined</small>
           </div>
 
           <ol className="crt-rank-list">
@@ -170,7 +160,7 @@ export function TelemetryConsole({
                       <strong>0{idx + 1}</strong> {item.name}
                     </span>
                     <span className="crt-rank-stat">
-                      {copy.shareLabel} {Math.round(sharePct)}% · {formatClicks(item.clicks)}
+                      {Math.round(sharePct)}% · {formatClicks(item.clicks)}
                     </span>
                   </div>
                   <div className="crt-rank-track">
@@ -188,12 +178,12 @@ export function TelemetryConsole({
         <div className="crt-telemetry-side">
           <div className="crt-telemetry-box">
             <div className="crt-telemetry-box-head">
-              <h3>{copy.trendTitle}</h3>
+              <h3>Last 12 hours (UTC)</h3>
               {maxTrend > 0 && <small>max {maxTrend}</small>}
             </div>
 
             {maxTrend === 0 ? (
-              <p className="crt-empty-note">{copy.trendEmpty}</p>
+              <p className="crt-empty-note">No clicks in the past 12 hours</p>
             ) : (
               <ol className="crt-trend-bars">
                 {telemetry.hourlyTrend.map((bucket) => {
@@ -220,17 +210,17 @@ export function TelemetryConsole({
             <div className="crt-telemetry-box-head">
               <h3>
                 <Terminal size={14} aria-hidden="true" />
-                <span>{copy.feedTitle}</span>
+                <span>Recent clicks</span>
               </h3>
             </div>
 
             {telemetry.recentPulses.length === 0 ? (
-              <p className="crt-empty-note">{copy.feedEmpty}</p>
+              <p className="crt-empty-note">No clicks recorded yet.</p>
             ) : (
               <ul className="crt-pulse-list">
                 {telemetry.recentPulses.map((pulse, idx) => {
                   const meta = TRACKABLE_LINK_MAP[pulse.linkId];
-                  const label = meta ? meta.label[locale] : pulse.linkId;
+                  const label = meta ? meta.label : pulse.linkId;
                   const createdAt = new Date(pulse.createdAt);
                   return (
                     <li key={`${pulse.linkId}-${pulse.createdAt}-${idx}`}>
