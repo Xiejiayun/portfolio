@@ -38,3 +38,10 @@ npm test              # 验证项目目录、素材完整性、静默上报与 W
 npm run build         # TypeScript 校验 + Vite 生产构建
 npm run dev           # 启动 Vite 前端热更新预览 (http://localhost:5173)
 ```
+
+## CI / CD（GitHub Actions + Cloudflare Workers）
+
+- **CI (`.github/workflows/ci.yml`)**：在所有 PR 与 `main` 推送时运行 `npm run typecheck`、`npm test`、`npm run build` 及 `wrangler deploy --dry-run`。
+- **CD (`.github/workflows/cd.yml`)**：推送到 `main` 或手动 `workflow_dispatch` 时运行完整校验，并通过 `scripts/prepare-wrangler-config.mjs` 动态注入生产 D1 数据库 ID 与自定义域名，自动执行远端 D1 迁移、部署 Cloudflare Worker 及线上健康检查（`/api/health`）。
+  - 仓库 Variables：`CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_D1_DATABASE_ID`、`CLOUDFLARE_CUSTOM_DOMAIN`（如 `jeremyxie.com`）。
+  - 仓库 Secret：`CLOUDFLARE_API_TOKEN`（需包含 `Workers Scripts:Edit`、`Workers Routes:Edit`、`Account Settings:Read`、`D1:Edit` 权限）。
