@@ -1,12 +1,10 @@
 .q09-panel {
   overflow: hidden;
-  border: 1px solid #232d40;
-  border-radius: 12px;
-  color: #eef2f7;
-  background: #111621;
-  box-shadow:
-    0 20px 54px rgba(3, 6, 12, 0.55),
-    inset 0 1px rgba(56, 217, 245, 0.14);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgba(28, 25, 23, 0.05);
 }
 
 .q09-header,
@@ -16,13 +14,19 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: .4rem .75rem;
+  gap: 0.4rem 0.75rem;
 }
 
 .q09-header {
-  padding: .7rem 1rem;
-  border-bottom: 1px solid #232d40;
-  background: linear-gradient(110deg, #161d2b 0%, #101520 75%);
+  padding: 0.8rem 1.05rem;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface-tint);
+}
+
+.q09-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
 }
 
 .q09-title,
@@ -32,43 +36,65 @@
 .q09-stage-hint {
   display: inline-flex;
   align-items: center;
-  gap: .45rem;
+  gap: 0.42rem;
 }
 
 .q09-title {
-  color: #eef2f7;
-  font-size: .86rem;
+  color: var(--ink);
+  font-size: 0.88rem;
   font-weight: 650;
-  letter-spacing: .02em;
+  letter-spacing: -0.01em;
 }
 
 .q09-title i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  box-shadow: 0 0 9px rgba(56, 217, 245, 0.72);
+  flex-shrink: 0;
+}
+
+.q09-unit-badge {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: var(--muted-dim);
 }
 
 .q09-sound,
 .q09-ping {
-  min-height: 36px;
-  padding: .35rem .78rem;
-  border: 1px solid #2b384f;
-  border-radius: 7px;
+  min-height: 34px;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
   font-family: var(--font-mono);
-  font-size: .72rem;
+  font-size: 0.71rem;
+  font-weight: 560;
   line-height: 1.35;
   cursor: pointer;
-  transition: border-color .18s ease, background-color .18s ease, color .18s ease;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    color 0.16s ease;
 }
 
 .q09-sound {
-  color: #c8d3e3;
-  background: #0d121c;
+  color: var(--ink-soft);
+  background: var(--surface);
 }
 
 .q09-sound[aria-pressed="true"] svg {
-  color: #38d9f5;
+  color: var(--accent);
+}
+
+.q09-sound:hover {
+  border-color: var(--ink);
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.q09-stage-well {
+  padding: 0.85rem 0.9rem 0;
+  background: var(--surface);
 }
 
 .q09-stage {
@@ -77,42 +103,48 @@
   width: 100%;
   place-items: center;
   overflow: hidden;
-  padding: .25rem 0;
-  border: 0;
+  padding: 0.35rem 0;
+  border: 1px solid #30343a;
+  border-radius: var(--radius-md);
   cursor: pointer;
   touch-action: manipulation;
-  background-color: #0b0e14;
+  background-color: #1e2329;
   background-image:
-    radial-gradient(ellipse at 50% 48%, rgba(56, 217, 245, 0.16) 2%, transparent 56%),
-    radial-gradient(ellipse at 50% 84%, rgba(242, 179, 82, 0.12) 0%, transparent 58%),
-    linear-gradient(rgba(56, 217, 245, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(56, 217, 245, 0.05) 1px, transparent 1px),
-    linear-gradient(155deg, #0e1420 0%, #0b0e14 60%, #080b10 100%);
-  background-size: auto, auto, 20px 20px, 20px 20px, auto;
-  transition: filter .22s ease;
+    radial-gradient(ellipse at 50% 45%, rgba(214, 165, 110, 0.12) 0%, transparent 58%),
+    radial-gradient(ellipse at 50% 88%, rgba(166, 77, 31, 0.14) 0%, transparent 56%),
+    linear-gradient(rgba(214, 165, 110, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(214, 165, 110, 0.045) 1px, transparent 1px),
+    linear-gradient(160deg, #232830 0%, #1e2329 58%, #181c22 100%);
+  background-size: auto, auto, 22px 22px, 22px 22px, auto;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.28);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.q09-stage:hover {
+  border-color: rgba(214, 165, 110, 0.55);
 }
 
 .q09-stage-hint {
   position: absolute;
-  right: .75rem;
-  bottom: .65rem;
+  right: 0.7rem;
+  bottom: 0.6rem;
   z-index: 1;
-  padding: .24rem .58rem;
-  border: 1px solid rgba(56, 217, 245, 0.35);
+  padding: 0.22rem 0.6rem;
+  border: 1px solid rgba(247, 244, 238, 0.22);
   border-radius: 999px;
-  background: rgba(11, 14, 20, 0.86);
-  color: #eef2f7;
+  background: rgba(28, 25, 23, 0.84);
+  color: #f7f4ee;
   font-family: var(--font-mono);
-  font-size: .68rem;
-  letter-spacing: .02em;
+  font-size: 0.67rem;
+  letter-spacing: 0.02em;
   opacity: 0;
   transform: translateY(4px);
   pointer-events: none;
-  transition: opacity .18s ease, transform .18s ease;
+  transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
 .q09-stage-hint svg {
-  color: #38d9f5;
+  color: #e8b878;
 }
 
 .q09-stage:hover .q09-stage-hint,
@@ -123,104 +155,119 @@
 
 .q09-stage:hover .q09-scene,
 .q09-stage:focus-visible .q09-scene {
-  filter: drop-shadow(0 0 12px rgba(56, 217, 245, 0.2));
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.28));
 }
 
 .q09-scene {
   display: block;
-  width: min(100%, 30rem);
+  width: min(100%, 28rem);
   height: auto;
-  transition: filter .2s ease;
+  transition: filter 0.2s ease;
 }
 
 .q09-orbit {
   transform-origin: 0 0;
-  animation: q09-rotation 32s linear infinite;
+  animation: q09-rotation 36s linear infinite;
 }
 
 .q09-unit {
   transform-origin: center;
-  animation: q09-hover 5s ease-in-out infinite;
-}
-
-.q09-sound:hover,
-.q09-ping:hover {
-  border-color: rgba(242, 179, 82, 0.65);
-  background: #1b2435;
-  color: #fff6e6;
+  animation: q09-hover 5.2s ease-in-out infinite;
 }
 
 .q09-panel button:focus-visible {
-  outline: 2px solid #38d9f5;
-  outline-offset: -2px;
-}
-
-.q09-stage:hover .q09-wave,
-.q09-stage:focus-visible .q09-wave {
-  filter: drop-shadow(0 0 4px #38d9f5);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .q09-log {
-  padding: .9rem 1rem .72rem;
-  border-top: 1px solid #232d40;
-  background: #111621;
+  padding: 0.9rem 1.05rem 0.72rem;
+  background: var(--surface);
 }
 
 .q09-log-meta,
 .q09-footer {
-  color: #8d9bb3;
+  color: var(--muted);
   font-family: var(--font-mono);
-  font-size: .71rem;
-  letter-spacing: .03em;
+  font-size: 0.71rem;
+  letter-spacing: 0.03em;
 }
 
 .q09-log-meta span:first-child {
-  color: #38d9f5;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.q09-mood-pill {
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--surface-tint);
+  color: var(--ink-soft);
+  font-size: 0.67rem;
 }
 
 .q09-log p {
-  margin: .45rem 0 0;
+  margin: 0.5rem 0 0;
   min-height: 3.1em;
-  color: #eef2f7;
-  font-size: .88rem;
-  line-height: 1.55;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.6;
   overflow-wrap: break-word;
   word-break: normal;
 }
 
 .q09-footer {
-  padding: .25rem 1rem .9rem;
-  background: #111621;
+  padding: 0.65rem 1.05rem 0.9rem;
+  border-top: 1px solid var(--hairline);
+  background: var(--surface);
 }
 
 .q09-status-note {
-  color: #8d9bb3;
+  color: var(--muted-dim);
   font-family: var(--font-mono);
-  font-size: .69rem;
-  letter-spacing: .04em;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
 }
 
 .q09-ping {
-  color: #f2b352;
-  border-color: rgba(242, 179, 82, 0.4);
-  background: rgba(242, 179, 82, 0.1);
+  color: var(--accent-strong);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
 }
 
 .q09-ping svg {
-  color: #38d9f5;
+  color: var(--accent);
+}
+
+.q09-ping:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.q09-ping:hover svg {
+  color: var(--surface);
 }
 
 .q09-ping:active {
-  background: rgba(242, 179, 82, 0.2);
+  transform: translateY(1px);
 }
 
 @keyframes q09-hover {
-  0%, 100% { transform: translateY(2px); }
-  50% { transform: translateY(-3px); }
+  0%,
+  100% {
+    transform: translateY(2px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
 }
 
 @keyframes q09-rotation {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (pointer: coarse) {
@@ -230,7 +277,7 @@
   }
 
   .q09-stage-hint {
-    opacity: .9;
+    opacity: 0.92;
     transform: none;
   }
 }

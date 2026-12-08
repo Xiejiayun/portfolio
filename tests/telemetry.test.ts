@@ -240,15 +240,40 @@ describe("Portfolio catalog and assets", () => {
     expect(existsSync(obsoleteScenesDir)).toBe(false);
   });
 
-  it("provides complete bilingual Star Wars geek copy and features 'May The Force Be With You'", () => {
+  it("provides complete bilingual personal-first copy, renders 'May the Force be with you' inside Hero, and puts personal sections before projects", () => {
     const serialized = JSON.stringify(COPY);
     expect(serialized).not.toMatch(/tatooine|塔图因|沙行车|水汽农场/i);
     expect(Object.keys(COPY.zh)).toEqual(Object.keys(COPY.en));
+    for (const sectionKey of Object.keys(COPY.zh) as Array<keyof typeof COPY.zh>) {
+      expect(Object.keys(COPY.zh[sectionKey])).toEqual(Object.keys(COPY.en[sectionKey]));
+    }
 
+    const heroSrc = readFileSync(
+      new URL("../src/components/HeroSection.tsx", import.meta.url),
+      "utf8"
+    );
     const forceBannerSrc = readFileSync(
       new URL("../src/components/ForceTransmission.tsx", import.meta.url),
       "utf8"
     );
-    expect(forceBannerSrc).toContain("May The Force Be With You");
+    const appSrc = readFileSync(
+      new URL("../src/App.tsx", import.meta.url),
+      "utf8"
+    );
+
+    expect(heroSrc).toContain("ForceTransmission");
+    expect(`${forceBannerSrc}\n${serialized}`).toMatch(/May the Force be with you/i);
+    expect(COPY.zh.hero.forcePhrase).toMatch(/May the Force be with you/i);
+    expect(COPY.en.hero.forcePhrase).toMatch(/May the Force be with you/i);
+
+    const heroIdx = appSrc.indexOf("<HeroSection");
+    const aboutIdx = appSrc.indexOf("<AboutColophon");
+    const selectedIdx = appSrc.indexOf("<SelectedProducts");
+    const labIdx = appSrc.indexOf("<OpenSourceIndex");
+
+    expect(heroIdx).toBeGreaterThan(-1);
+    expect(aboutIdx).toBeGreaterThan(heroIdx);
+    expect(selectedIdx).toBeGreaterThan(aboutIdx);
+    expect(labIdx).toBeGreaterThan(selectedIdx);
   });
 });
