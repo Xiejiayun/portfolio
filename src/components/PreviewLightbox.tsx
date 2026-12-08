@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import type { Locale, ProjectItem } from "../data/projects";
 import { getCopy } from "../i18n/translations";
@@ -17,91 +17,73 @@ export function PreviewLightbox({
   onTrackClick,
 }: PreviewLightboxProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-  const copy = getCopy(locale).selected;
+  const copy = getCopy(locale).projects;
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!project || !dialog) return;
+    if (!dialog) return;
 
-    previousFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-
-    if (!dialog.open) {
+    if (project && !dialog.open) {
       dialog.showModal();
+    } else if (!project && dialog.open) {
+      dialog.close();
     }
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      if (dialog.open) {
-        dialog.close();
-      }
-      const previous = previousFocusRef.current;
-      if (previous && previous.isConnected && document.contains(previous)) {
-        previous.focus({ preventScroll: true });
-      }
-    };
   }, [project]);
 
   if (!project || !project.preview) return null;
 
-  function handleBackdropClick(event: MouseEvent<HTMLDialogElement>) {
-    if (event.target !== dialogRef.current) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const outside =
-      event.clientX < rect.left ||
-      event.clientX > rect.right ||
-      event.clientY < rect.top ||
-      event.clientY > rect.bottom;
-    if (outside) dialogRef.current?.close();
-  }
-
   return (
     <dialog
       ref={dialogRef}
-      className="editorial-lightbox"
-      aria-label={`${project.name[locale]} — ${project.subtitle[locale]}`}
-      onClose={onClose}
-      onClick={handleBackdropClick}
+      className="crt-lightbox"
+      aria-labelledby="lightbox-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) onClose();
+      }}
     >
-      <div className="lightbox-bar">
-        <div className="lightbox-meta">
-          <strong>{project.name[locale]}</strong>
-          <span>{project.subtitle[locale]}</span>
-        </div>
-        <div className="lightbox-actions">
-          {project.liveUrl && (
-            <a
-              className="btn-primary btn-sm"
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => onTrackClick(project.id)}
+      <div className="crt-lightbox-inner">
+        <div className="crt-lightbox-head">
+          <div>
+            <h2 id="lightbox-title" className="crt-lightbox-title">
+              {project.name[locale]}
+            </h2>
+            <p className="crt-lightbox-sub">{project.subtitle[locale]}</p>
+          </div>
+
+          <div className="crt-lightbox-actions">
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="crt-btn crt-btn-primary"
+                onClick={() => onTrackClick(project.id)}
+              >
+                <span>{copy.openLiveFromLightbox}</span>
+                <ArrowUpRight size={13} aria-hidden="true" />
+              </a>
+            )}
+            <button
+              type="button"
+              className="crt-btn"
+              onClick={onClose}
+              aria-label={copy.closeLightbox}
             >
-              <span>{copy.openLiveFromLightbox}</span>
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
-          )}
-          <button
-            type="button"
-            className="lightbox-close"
-            aria-label={copy.closeLightbox}
-            onClick={() => dialogRef.current?.close()}
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
+              <X size={14} aria-hidden="true" />
+              <span>ESC</span>
+            </button>
+          </div>
         </div>
+
+        <figure className="crt-lightbox-figure">
+          <img src={project.preview.src} alt={project.preview.alt[locale]} />
+          <figcaption>{project.preview.alt[locale]}</figcaption>
+        </figure>
       </div>
-      <figure className="lightbox-figure">
-        <img
-          src={project.preview.src}
-          alt={project.preview.alt[locale]}
-        />
-        <figcaption>{project.preview.alt[locale]}</figcaption>
-      </figure>
     </dialog>
   );
 }

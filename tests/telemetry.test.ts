@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ALL_TRACKABLE_LINKS,
@@ -42,7 +42,6 @@ describe("Worker Telemetry API", () => {
     expect(clickBody.ok).toBe(true);
     expect(clickBody.clicks).toBe(1);
 
-    // Second click on sticker
     const stickerReq = new Request("https://jeremyxie.com/api/click", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -180,33 +179,33 @@ describe("Telemetry client behavior", () => {
   });
 });
 
-describe("Portfolio catalog and assets", () => {
-  it("contains all 3 flagship live products with https subdomains and 6 lab projects", () => {
+describe("Terminal portfolio catalog, copy, and assets", () => {
+  it("contains all 3 flagship live products with https subdomains and terminal SVG previews", () => {
     const liveUrls = FLAGSHIP_PROJECTS.map((p) => p.liveUrl);
     expect(liveUrls).toEqual([
       "https://loomind.jeremyxie.com",
       "https://sticker.jeremyxie.com",
       "https://game.jeremyxie.com",
     ]);
+    expect(FLAGSHIP_PROJECTS.map((p) => p.name.en)).toEqual([
+      "Loomind",
+      "StickerJam",
+      "3D Game Center",
+    ]);
     expect(LAB_PROJECTS).toHaveLength(6);
     expect(SOCIAL_LINKS).toHaveLength(2);
     expect(ALL_TRACKABLE_LINKS).toHaveLength(14);
+
+    for (const project of FLAGSHIP_PROJECTS) {
+      expect(project.preview?.src).toBe(`/previews/${project.id}-terminal.svg`);
+      const fileUrl = new URL(`../public${project.preview!.src}`, import.meta.url);
+      expect(existsSync(fileUrl)).toBe(true);
+    }
   });
 
   it("keeps unique project IDs and aligns tracking links across flagship and lab projects", () => {
     const allProjects = [...FLAGSHIP_PROJECTS, ...LAB_PROJECTS];
     const ids = allProjects.map((p) => p.id);
-    expect(ids).toEqual([
-      "loomind",
-      "sticker",
-      "games",
-      "artoo",
-      "acorncards",
-      "aerial",
-      "pilotmeter",
-      "pptx",
-      "xstack",
-    ]);
     expect(new Set(ids).size).toBe(allProjects.length);
 
     for (const project of allProjects) {
@@ -223,57 +222,34 @@ describe("Portfolio catalog and assets", () => {
     }
   });
 
-  it("ships WebP product previews for every flagship product and no obsolete Tatooine scenes", () => {
-    const previewDir = new URL("../public/previews/", import.meta.url);
-    const previews = readdirSync(previewDir).filter((file) => file.endsWith(".webp"));
-    expect(previews.sort()).toEqual(
-      FLAGSHIP_PROJECTS.map((project) => `${project.id}.webp`).sort()
-    );
-
-    for (const project of FLAGSHIP_PROJECTS) {
-      expect(project.preview?.src).toBe(`/previews/${project.id}.webp`);
-      const fileUrl = new URL(`../public${project.preview!.src}`, import.meta.url);
-      expect(existsSync(fileUrl)).toBe(true);
-    }
-
-    const obsoleteScenesDir = new URL("../public/scenes/", import.meta.url);
-    expect(existsSync(obsoleteScenesDir)).toBe(false);
-  });
-
-  it("provides complete bilingual personal-first copy, renders 'May the Force be with you' inside Hero, and puts personal sections before projects", () => {
+  it("highlights MAY THE FORCE BE WITH YOU, removes Q-09, and shows Nantong + AI Agent Engineer profile", () => {
     const serialized = JSON.stringify(COPY);
-    expect(serialized).not.toMatch(/tatooine|塔图因|沙行车|水汽农场/i);
+    expect(serialized).not.toMatch(/Q-09/i);
+    expect(serialized).toMatch(/MAY THE FORCE BE WITH YOU/i);
+    expect(COPY.zh.whoami.locationValue).toContain("南通");
+    expect(COPY.en.whoami.locationValue).toContain("Nantong");
+    expect(COPY.zh.whoami.roleValue).toBe("AI Agent Engineer");
+    expect(COPY.zh.whoami.stackItems).toEqual(
+      expect.arrayContaining(["Java", "Python", "TypeScript", "C#"])
+    );
+    expect(COPY.zh.whoami.githubDisplay).toBe("https://github.com/Xiejiayun");
+
     expect(Object.keys(COPY.zh)).toEqual(Object.keys(COPY.en));
     for (const sectionKey of Object.keys(COPY.zh) as Array<keyof typeof COPY.zh>) {
       expect(Object.keys(COPY.zh[sectionKey])).toEqual(Object.keys(COPY.en[sectionKey]));
     }
 
+    const appSrc = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
     const heroSrc = readFileSync(
-      new URL("../src/components/HeroSection.tsx", import.meta.url),
-      "utf8"
-    );
-    const forceBannerSrc = readFileSync(
-      new URL("../src/components/ForceTransmission.tsx", import.meta.url),
-      "utf8"
-    );
-    const appSrc = readFileSync(
-      new URL("../src/App.tsx", import.meta.url),
+      new URL("../src/components/TerminalHero.tsx", import.meta.url),
       "utf8"
     );
 
-    expect(heroSrc).toContain("ForceTransmission");
-    expect(`${forceBannerSrc}\n${serialized}`).toMatch(/May the Force be with you/i);
-    expect(COPY.zh.hero.forcePhrase).toMatch(/May the Force be with you/i);
-    expect(COPY.en.hero.forcePhrase).toMatch(/May the Force be with you/i);
-
-    const heroIdx = appSrc.indexOf("<HeroSection");
-    const aboutIdx = appSrc.indexOf("<AboutColophon");
-    const selectedIdx = appSrc.indexOf("<SelectedProducts");
-    const labIdx = appSrc.indexOf("<OpenSourceIndex");
-
-    expect(heroIdx).toBeGreaterThan(-1);
-    expect(aboutIdx).toBeGreaterThan(heroIdx);
-    expect(selectedIdx).toBeGreaterThan(aboutIdx);
-    expect(labIdx).toBeGreaterThan(selectedIdx);
+    expect(appSrc).not.toMatch(/CyberCompanion|Q-09/i);
+    expect(heroSrc).toContain("FORCE_ASCII");
+    expect(appSrc.indexOf("<TerminalHero")).toBeGreaterThan(-1);
+    expect(appSrc.indexOf("<WhoamiSection")).toBeGreaterThan(appSrc.indexOf("<TerminalHero"));
+    expect(appSrc.indexOf("<ProjectsSection")).toBeGreaterThan(appSrc.indexOf("<WhoamiSection"));
+    expect(appSrc.indexOf("<TerminalShell")).toBeGreaterThan(appSrc.indexOf("<ProjectsSection"));
   });
 });
