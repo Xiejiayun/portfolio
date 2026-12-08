@@ -11,7 +11,6 @@ import {
 import {
   ALL_TRACKABLE_LINKS,
   FLAGSHIP_PROJECTS,
-  LAB_PROJECTS,
   TRACKABLE_LINK_MAP,
   type Locale,
 } from "../data/projects";
@@ -44,18 +43,15 @@ export function TelemetryConsole({
     return `${count.toLocaleString(displayLocale)} ${unit}`;
   };
 
-  const rankedItems = [...FLAGSHIP_PROJECTS, ...LAB_PROJECTS]
-    .map((p) => {
-      const primaryClicks = telemetry.links[p.id]?.clicks ?? 0;
-      const repoClicks =
-        p.tier === "flagship" ? telemetry.links[`${p.id}-repo`]?.clicks ?? 0 : 0;
-      return {
-        id: p.id,
-        name: p.name[locale],
-        clicks: primaryClicks + repoClicks,
-      };
-    })
-    .sort((a, b) => b.clicks - a.clicks);
+  const rankedItems = FLAGSHIP_PROJECTS.map((p) => {
+    const primaryClicks = telemetry.links[p.id]?.clicks ?? 0;
+    const repoClicks = telemetry.links[`${p.id}-repo`]?.clicks ?? 0;
+    return {
+      id: p.id,
+      name: p.name[locale],
+      clicks: primaryClicks + repoClicks,
+    };
+  }).sort((a, b) => b.clicks - a.clicks);
 
   const topItem =
     rankedItems[0] && rankedItems[0].clicks > 0 ? rankedItems[0] : null;
@@ -103,7 +99,7 @@ export function TelemetryConsole({
         >
           <RefreshCw
             size={13}
-            className={isRefreshing ? "animate-spin" : ""}
+            className={isRefreshing ? "crt-spin" : ""}
             aria-hidden="true"
           />
           <span>{copy.refreshBtn}</span>

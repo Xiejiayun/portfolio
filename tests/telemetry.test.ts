@@ -1,9 +1,8 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ALL_TRACKABLE_LINKS,
   FLAGSHIP_PROJECTS,
-  LAB_PROJECTS,
   SOCIAL_LINKS,
   TRACKABLE_LINK_MAP,
 } from "../src/data/projects";
@@ -94,15 +93,13 @@ describe("Worker Telemetry API", () => {
     expect(morning.hourlyTrend.at(-2)?.clicks).toBe(201);
   });
 
-  it("tracks /api/visit and /api/poke counters", async () => {
+  it("tracks /api/visit counter", async () => {
     await handleApiRequest(new Request("https://jeremyxie.com/api/visit", { method: "POST" }), {});
     await handleApiRequest(new Request("https://jeremyxie.com/api/visit", { method: "POST" }), {});
-    await handleApiRequest(new Request("https://jeremyxie.com/api/poke", { method: "POST" }), {});
 
     const statsRes = await handleApiRequest(new Request("https://jeremyxie.com/api/stats"), {});
-    const snapshot = (await statsRes?.json()) as { pageViews: number; unitPokes: number };
+    const snapshot = (await statsRes?.json()) as { pageViews: number };
     expect(snapshot.pageViews).toBe(2);
-    expect(snapshot.unitPokes).toBe(1);
   });
 
   it("redirects /go/:id to target product URL and increments telemetry", async () => {
@@ -180,9 +177,8 @@ describe("Telemetry client behavior", () => {
 });
 
 describe("Terminal portfolio catalog, copy, and assets", () => {
-  it("contains all 3 flagship live products with https subdomains and terminal SVG previews", () => {
-    const liveUrls = FLAGSHIP_PROJECTS.map((p) => p.liveUrl);
-    expect(liveUrls).toEqual([
+  it("contains only the 3 flagship live products with clean terminal SVG previews and no obsolete assets", () => {
+    expect(FLAGSHIP_PROJECTS.map((p) => p.liveUrl)).toEqual([
       "https://loomind.jeremyxie.com",
       "https://sticker.jeremyxie.com",
       "https://game.jeremyxie.com",
@@ -192,33 +188,21 @@ describe("Terminal portfolio catalog, copy, and assets", () => {
       "StickerJam",
       "3D Game Center",
     ]);
-    expect(LAB_PROJECTS).toHaveLength(6);
     expect(SOCIAL_LINKS).toHaveLength(2);
-    expect(ALL_TRACKABLE_LINKS).toHaveLength(14);
+    expect(ALL_TRACKABLE_LINKS).toHaveLength(8);
+
+    const previewFiles = readdirSync(new URL("../public/previews/", import.meta.url)).sort();
+    expect(previewFiles).toEqual([
+      "games-terminal.svg",
+      "loomind-terminal.svg",
+      "sticker-terminal.svg",
+    ]);
+    expect(existsSync(new URL("../public/fonts/", import.meta.url))).toBe(false);
 
     for (const project of FLAGSHIP_PROJECTS) {
-      expect(project.preview?.src).toBe(`/previews/${project.id}-terminal.svg`);
-      const fileUrl = new URL(`../public${project.preview!.src}`, import.meta.url);
-      expect(existsSync(fileUrl)).toBe(true);
-    }
-  });
-
-  it("keeps unique project IDs and aligns tracking links across flagship and lab projects", () => {
-    const allProjects = [...FLAGSHIP_PROJECTS, ...LAB_PROJECTS];
-    const ids = allProjects.map((p) => p.id);
-    expect(new Set(ids).size).toBe(allProjects.length);
-
-    for (const project of allProjects) {
-      expect(TRACKABLE_LINK_MAP[project.id].url).toBe(project.liveUrl ?? project.repoUrl);
-      if (project.liveUrl) {
-        expect(TRACKABLE_LINK_MAP[`${project.id}-repo`].url).toBe(project.repoUrl);
-      }
-      for (const locale of ["zh", "en"] as const) {
-        expect(project.name[locale].trim()).not.toBe("");
-        expect(project.subtitle[locale].trim()).not.toBe("");
-        expect(project.description[locale].trim()).not.toBe("");
-        expect(project.highlights[locale].length).toBeGreaterThanOrEqual(2);
-      }
+      expect(TRACKABLE_LINK_MAP[project.id].url).toBe(project.liveUrl);
+      expect(TRACKABLE_LINK_MAP[`${project.id}-repo`].url).toBe(project.repoUrl);
+      expect(existsSync(new URL(`../public${project.preview.src}`, import.meta.url))).toBe(true);
     }
   });
 

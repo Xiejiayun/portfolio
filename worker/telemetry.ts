@@ -22,7 +22,6 @@ export interface TelemetrySnapshot {
   source: "d1" | "memory";
   totalClicks: number;
   pageViews: number;
-  unitPokes: number;
   todayClicks: number;
   links: Record<string, LinkStatRecord>;
   recentPulses: RecentPulse[];
@@ -30,13 +29,11 @@ export interface TelemetrySnapshot {
   generatedAt: string;
 }
 
-// Fallback in-memory store when D1 is not bound yet (e.g., first local run or unit tests)
 interface MemoryStore {
   links: Map<string, LinkStatRecord>;
   events: RecentPulse[];
   hourlyClicks: Map<string, number>;
   pageViews: number;
-  unitPokes: number;
 }
 
 const memoryStore: MemoryStore = {
@@ -44,7 +41,6 @@ const memoryStore: MemoryStore = {
   events: [],
   hourlyClicks: new Map(),
   pageViews: 0,
-  unitPokes: 0,
 };
 
 export function resetMemoryTelemetry(): void {
@@ -52,7 +48,6 @@ export function resetMemoryTelemetry(): void {
   memoryStore.events = [];
   memoryStore.hourlyClicks.clear();
   memoryStore.pageViews = 0;
-  memoryStore.unitPokes = 0;
 }
 
 function detectDevice(userAgent: string | null): string {
@@ -157,28 +152,25 @@ export async function recordClick(
   };
 }
 
-export async function incrementSiteCounter(
-  env: TelemetryEnv,
-  counterKey: "page_views" | "unit_pokes"
+export async function incrementPageViews(
+  env: TelemetryEnv
 ): Promise<{ value: number; source: "d1" | "memory" }> {
   const nowIso = new Date().toISOString();
 
   if (env.DB) {
     await env.DB.prepare(
       `INSERT INTO site_counters (counter_key, counter_value, updated_at)
-       VALUES (?1, 1, ?2)
+       VALUES ('page_views', 1, ?1)
        ON CONFLICT(counter_key) DO UPDATE SET
          counter_value = counter_value + 1,
          updated_at = excluded.updated_at`
     )
-      .bind(counterKey, nowIso)
+      .bind(nowIso)
       .run();
 
     const row = await env.DB.prepare(
-      `SELECT counter_value FROM site_counters WHERE counter_key = ?1`
-    )
-      .bind(counterKey)
-      .first<{ counter_value: number }>();
+      `SELECT counter_value FROM site_counters WHERE counter_key = 'page_views'`
+    ).first<{ counter_value: number }>();
 
     return {
       value: Number(row?.counter_value ?? 1),
@@ -186,12 +178,8 @@ export async function incrementSiteCounter(
     };
   }
 
-  if (counterKey === "page_views") {
-    memoryStore.pageViews += 1;
-    return { value: memoryStore.pageViews, source: "memory" };
-  }
-  memoryStore.unitPokes += 1;
-  return { value: memoryStore.unitPokes, source: "memory" };
+  memoryStore.pageViews += 1;
+  return { value: memoryStore.pageViews, source: "memory" };
 }
 
 export async function getTelemetrySnapshot(
@@ -217,10 +205,9 @@ export async function getTelemetrySnapshot(
         clicks: number;
         last_clicked_at: string | null;
       }>(),
-      env.DB.prepare(`SELECT counter_key, counter_value FROM site_counters`).all<{
-        counter_key: string;
-        counter_value: number;
-      }>(),
+      env.DB.prepare(
+        `SELECT counter_value FROM site_counters WHERE counter_key = 'page_views'`
+      ).first<{ counter_value: number }>(),
       env.DB.prepare(
         `SELECT link_id, created_at, country, device
          FROM click_events
@@ -260,13 +247,6 @@ export async function getTelemetrySnapshot(
       }
     }
 
-    let pageViews = 0;
-    let unitPokes = 0;
-    for (const row of countersRes.results ?? []) {
-      if (row.counter_key === "page_views") pageViews = Number(row.counter_value ?? 0);
-      if (row.counter_key === "unit_pokes") unitPokes = Number(row.counter_value ?? 0);
-    }
-
     for (const row of trendRes.results ?? []) {
       const bucket = trendMap.get(row.hour_bucket);
       if (bucket) {
@@ -284,8 +264,7 @@ export async function getTelemetrySnapshot(
     return {
       source: "d1",
       totalClicks,
-      pageViews,
-      unitPokes,
+      pageViews: Number(countersRes?.counter_value ?? 0),
       todayClicks: Number(todayRes?.cnt ?? 0),
       links,
       recentPulses,
@@ -317,7 +296,6 @@ export async function getTelemetrySnapshot(
     source: "memory",
     totalClicks,
     pageViews: memoryStore.pageViews,
-    unitPokes: memoryStore.unitPokes,
     todayClicks,
     links,
     recentPulses: memoryStore.events.slice(0, 12),

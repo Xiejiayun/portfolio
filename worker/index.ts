@@ -1,7 +1,7 @@
 import { TRACKABLE_LINK_MAP } from "../src/data/projects";
 import {
   getTelemetrySnapshot,
-  incrementSiteCounter,
+  incrementPageViews,
   isValidLinkId,
   recordClick,
   type TelemetryEnv,
@@ -24,7 +24,6 @@ export async function handleApiRequest(
   const url = new URL(request.url);
   const { pathname } = url;
 
-  // Health probe
   if (pathname === "/api/health" && request.method === "GET") {
     return jsonResponse({
       ok: true,
@@ -34,7 +33,6 @@ export async function handleApiRequest(
     });
   }
 
-  // Telemetry snapshot
   if (pathname === "/api/stats" && request.method === "GET") {
     try {
       const snapshot = await getTelemetrySnapshot(env);
@@ -44,7 +42,6 @@ export async function handleApiRequest(
     }
   }
 
-  // Record a click via POST /api/click
   if (pathname === "/api/click" && request.method === "POST") {
     let linkId = url.searchParams.get("id") ?? "";
     if (!linkId) {
@@ -67,27 +64,15 @@ export async function handleApiRequest(
     }
   }
 
-  // Record a page view
   if (pathname === "/api/visit" && request.method === "POST") {
     try {
-      const res = await incrementSiteCounter(env, "page_views");
+      const res = await incrementPageViews(env);
       return jsonResponse({ ok: true, pageViews: res.value, source: res.source }, 200);
     } catch {
       return jsonResponse({ error: "visit_record_failed" }, 500);
     }
   }
 
-  // Record a poke / interaction with the cyber-companion Q-09
-  if (pathname === "/api/poke" && request.method === "POST") {
-    try {
-      const res = await incrementSiteCounter(env, "unit_pokes");
-      return jsonResponse({ ok: true, unitPokes: res.value, source: res.source }, 200);
-    } catch {
-      return jsonResponse({ error: "poke_record_failed" }, 500);
-    }
-  }
-
-  // Tracked outbound redirect: /go/:id -> records click & 302 to target URL
   if (pathname.startsWith("/go/") && request.method === "GET") {
     let linkId: string;
     try {
