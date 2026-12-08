@@ -1,0 +1,179 @@
+.q09-panel {
+  overflow: hidden;
+  border: 1px solid #335569;
+  border-radius: 14px;
+  color: #daedf2;
+  background: #0c1620;
+  box-shadow: 0 20px 60px #01081150, inset 0 1px #77deed18;
+}
+
+.q09-header,
+.q09-footer,
+.q09-log-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .35rem .7rem;
+}
+
+.q09-header {
+  padding: .6rem 1rem;
+  border-bottom: 1px solid #2a4352;
+  background: linear-gradient(110deg, #172b37 0%, #111d29 72%);
+}
+
+.q09-title,
+.q09-log-meta span,
+.q09-sound,
+.q09-ping {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.q09-title {
+  color: #e2eff5;
+  font-size: .85rem;
+  font-weight: 650;
+  letter-spacing: .025em;
+}
+
+.q09-title i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: 0 0 7px #5fe0f280;
+}
+
+.q09-sound,
+.q09-ping {
+  min-height: 32px;
+  padding: .3rem .6rem;
+  border: 1px solid #395362;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.q09-sound {
+  color: #c8dce2;
+  background: #101e28;
+}
+
+.q09-sound[aria-pressed="true"] svg {
+  color: #84f0f3;
+}
+
+.q09-stage {
+  display: grid;
+  width: 100%;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: manipulation;
+  background-color: #091a25;
+  background-image:
+    radial-gradient(ellipse at 50% 49%, #23758a4f 3%, transparent 62%),
+    linear-gradient(#7cc5d40a 1px, transparent 1px),
+    linear-gradient(90deg, #7cc5d40a 1px, transparent 1px),
+    linear-gradient(130deg, #101c2a 0%, #0c2130 52%, #111621 100%);
+  background-size: auto, 19px 19px, 19px 19px, auto;
+}
+
+.q09-scene {
+  display: block;
+  width: min(100%, 30rem);
+  height: auto;
+}
+
+.q09-orbit {
+  transform-origin: 0 0;
+  animation: q09-rotation 32s linear infinite;
+}
+
+.q09-unit {
+  transform-origin: center;
+  animation: q09-hover 5s ease-in-out infinite;
+}
+
+.q09-sound:hover,
+.q09-ping:hover {
+  border-color: #74c2d1;
+  background: #193744;
+}
+
+.q09-panel button:focus-visible {
+  outline: 2px solid #86f6ff;
+  outline-offset: -2px;
+}
+
+.q09-stage:hover .q09-wave,
+.q09-stage:focus-visible .q09-wave {
+  filter: drop-shadow(0 0 2px #72f2f5);
+}
+
+.q09-log {
+  padding: .85rem 1rem .7rem;
+  border-top: 1px solid #263d4c;
+}
+
+.q09-log-meta,
+.q09-footer {
+  color: #a7bdc8;
+  font-family: var(--font-mono);
+  font-size: .69rem;
+  letter-spacing: .025em;
+}
+
+.q09-log-meta span:first-child {
+  color: #81d8e0;
+}
+
+.q09-log p {
+  margin: .4rem 0 0;
+  min-height: 2.8em;
+  font-size: .875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.q09-footer {
+  padding: .15rem 1rem .8rem;
+}
+
+.q09-footer strong {
+  margin-inline-start: .2rem;
+  color: #dcf4f7;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.q09-ping {
+  color: #a7f2f6;
+  border-color: #315b66;
+  background: #132d37;
+}
+
+.q09-ping:active {
+  background: #28515e;
+}
+
+@keyframes q09-hover {
+  0%, 100% { transform: translateY(2px); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes q09-rotation {
+  to { transform: rotate(360deg); }
+}
+
+@media (pointer: coarse) {
+  .q09-sound, .q09-ping { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q09-unit, .q09-orbit { animation: none; }
+}
