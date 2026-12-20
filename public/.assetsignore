@@ -1,0 +1,14 @@
+# Keep repository metadata, local settings and server files out of Workers Assets.
+.git/
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+_worker.js
+docker-compose*.yml
+docker-compose*.yaml
+appsettings*.json
+env.js
+config.js
+config.json
+openapi.json
