@@ -101,3 +101,15 @@ jobs:
           echo "Health response: ${health_json}"
           echo "${health_json}" | grep -q '"ok":true'
           echo "${health_json}" | grep -q '"storage":"d1"'
+
+          # Allow the new routing rules to propagate before failing the deployment check.
+          for attempt in {1..6}; do
+            status="$(curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' "${base_url}/missing-${GITHUB_SHA}-${attempt}.json")"
+            if [ "$status" = "404" ]; then
+              echo "Missing asset returned HTTP 404"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::Expected HTTP 404 for a missing asset, got ${status}"
+          exit 1
